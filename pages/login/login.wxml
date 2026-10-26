@@ -1,0 +1,23 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">登录一下</view>
+    <view class="hero-sub">用微信号登录，下单后厨房才能知道是谁点的</view>
+  </view>
+
+  <view class="card">
+    <button class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+      <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+      <text wx:else class="avatar-plus">+</text>
+    </button>
+    <input
+      class="nickname-input"
+      type="nickname"
+      placeholder="点这里选择你的微信昵称"
+      value="{{nickName}}"
+      bindinput="onNickName"
+    />
+    <view class="btn {{loading ? 'btn-disabled' : ''}}" bindtap="onLogin">微信一键登录</view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view class="muted tip">昵称只用于告诉厨房这单是谁点的</view>
+  </view>
+</view>

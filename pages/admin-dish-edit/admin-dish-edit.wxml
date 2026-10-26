@@ -1,0 +1,53 @@
+<view class="page">
+  <view class="card">
+    <view class="section-title">基本信息</view>
+    <input class="input" placeholder="菜名，比如 番茄炒蛋" value="{{form.name}}" data-field="name" bindinput="onInput" />
+    <view class="field-row">
+      <text class="field-label">分类</text>
+      <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategory">
+        <view class="picker">{{form.category}} ›</view>
+      </picker>
+    </view>
+    <textarea class="input area short" placeholder="一句话介绍，点餐页会显示" value="{{form.summary}}" data-field="summary" bindinput="onInput"></textarea>
+    <view class="field-row">
+      <text class="field-label">是否上架</text>
+      <switch checked="{{form.available}}" bindchange="onSwitch" color="#FF7A45" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">菜品图片</view>
+    <view class="upload-row">
+      <image wx:if="{{coverLocal}}" class="thumb" src="{{coverLocal}}" mode="aspectFill"></image>
+      <view wx:else class="thumb thumb-empty">🍲</view>
+      <view class="upload-actions">
+        <view class="btn-ghost small" bindtap="chooseCover">选择/拍摄图片</view>
+        <view class="muted tip-text">从手机相册选一张，或者现拍一张</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">原材料</view>
+    <view wx:for="{{ingredients}}" wx:key="key" class="line">
+      <input class="input flex1" placeholder="材料名" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="onIngredient" />
+      <view class="del" bindtap="removeIngredient" data-index="{{index}}">✕</view>
+    </view>
+    <view class="btn-ghost small" bindtap="addIngredient">+ 加一种材料</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">教程链接</view>
+    <view class="field-row">
+      <text class="field-label">来源</text>
+      <picker mode="selector" range="{{platforms}}" value="{{platformIndex}}" bindchange="onPlatform">
+        <view class="picker">{{platforms[platformIndex]}} ›</view>
+      </picker>
+    </view>
+    <input class="input" placeholder="链接地址 https://…" value="{{form.source_url}}" data-field="source_url" bindinput="onInput" />
+    <view class="muted tip-text">填好的链接会在菜品详情页显示成「{{platforms[platformIndex]}}」按钮，家人点一下复制链接后在浏览器打开。</view>
+  </view>
+
+  <view class="btn save-btn {{saving ? 'btn-disabled' : ''}}" bindtap="save">保存</view>
+  <view class="safe-bottom"></view>
+</view>

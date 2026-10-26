@@ -1,0 +1,79 @@
+<view class="page">
+  <view wx:if="{{isAdmin}}">
+    <view class="hero">
+      <view class="hero-title">厨房后台</view>
+      <view class="hero-sub">待接单 {{pendingCount}} 单 · 有单来了会震动提醒</view>
+    </view>
+
+    <view wx:if="{{tip}}" class="tip" bindtap="openTip">
+      <view class="tip-title">🔔 新订单来了</view>
+      <view class="tip-body">{{tip.from}} 点了：{{tip.text}}</view>
+      <view class="tip-close" catchtap="closeTip">知道了</view>
+    </view>
+
+    <scroll-view class="filters" scroll-x enable-flex>
+      <view class="filter-wrap">
+        <view
+          wx:for="{{filters}}"
+          wx:key="key"
+          class="filter {{filter === item.key ? 'filter-on' : ''}}"
+          bindtap="onFilter"
+          data-key="{{item.key}}"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
+
+    <view wx:for="{{orders}}" wx:key="id" class="card" bindtap="openOrder" data-id="{{item.id}}">
+      <view class="row-between">
+        <view>
+          <text class="order-no">#{{item.id}}</text>
+          <text class="muted order-time">{{item.time}} · {{item.from}}</text>
+        </view>
+        <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+      </view>
+      <view class="dishes">{{item.dishText}}</view>
+      <view wx:if="{{item.mealTime}}" class="muted">用餐时间：{{item.mealTime}}</view>
+      <view wx:if="{{item.note}}" class="note">备注：{{item.note}}</view>
+      <view class="actions">
+        <view
+          wx:if="{{item.status === 'pending'}}"
+          class="act act-main"
+          catchtap="moveStatus"
+          data-id="{{item.id}}"
+          data-status="cooking"
+        >接单，开始做</view>
+        <view
+          wx:if="{{item.status === 'cooking'}}"
+          class="act act-main"
+          catchtap="moveStatus"
+          data-id="{{item.id}}"
+          data-status="done"
+        >做好了</view>
+        <view
+          wx:if="{{item.status === 'pending' || item.status === 'cooking'}}"
+          class="act"
+          catchtap="moveStatus"
+          data-id="{{item.id}}"
+          data-status="cancelled"
+        >取消</view>
+        <view
+          wx:if="{{item.status === 'done' || item.status === 'cancelled'}}"
+          class="act act-danger"
+          catchtap="deleteOrder"
+          data-id="{{item.id}}"
+        >删除</view>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="empty">正在加载…</view>
+    <view wx:if="{{!loading && orders.length === 0}}" class="empty">这个状态下还没有订单</view>
+
+    <view class="card manage-entry" bindtap="goDishes">管理菜品（做法 · 原材料 · 教学视频）›</view>
+  </view>
+
+  <view wx:if="{{checked && !isAdmin}}" class="empty">
+    需要管理员权限，去「我的」输入管理口令
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

@@ -1,0 +1,47 @@
+.hero-user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  margin-bottom: 16rpx;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.hero-name {
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.admin-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24rpx;
+}
+
+.admin-entry {
+  font-size: 24rpx;
+  color: #b3a49c;
+  background: #ffffff;
+  border-radius: 999rpx;
+  padding: 12rpx 28rpx;
+}
+
+.entry {
+  padding: 20rpx 24rpx;
+  background: #fff6ee;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: #33241d;
+  margin-top: 18rpx;
+}
+
+.logout {
+  text-align: center;
+  font-size: 28rpx;
+  color: #b3a49c;
+}

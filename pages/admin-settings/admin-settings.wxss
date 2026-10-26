@@ -1,0 +1,19 @@
+/* 输入框要有明确高度和行高，否则 flex/键盘场景下输入的内容会看不见 */
+.input {
+  background: #fff6ee;
+  border-radius: 14rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  min-height: 88rpx;
+  margin-bottom: 16rpx;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #33241d;
+}
+
+.tip-text {
+  margin-bottom: 18rpx;
+}

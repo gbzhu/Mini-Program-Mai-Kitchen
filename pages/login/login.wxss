@@ -1,0 +1,55 @@
+.avatar-btn {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 50%;
+  background: #fff1e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24rpx;
+  padding: 0;
+  overflow: hidden;
+}
+
+.avatar-btn::after {
+  border: none;
+}
+
+.avatar-img {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 50%;
+}
+
+.avatar-plus {
+  font-size: 60rpx;
+  color: #ffb58e;
+  line-height: 1;
+}
+
+.nickname-input {
+  background: #fff6ee;
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 29rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  min-height: 88rpx;
+  text-align: center;
+  margin-bottom: 28rpx;
+  width: 100%;
+  box-sizing: border-box;
+  color: #33241d;
+}
+
+.error {
+  margin-top: 24rpx;
+  font-size: 26rpx;
+  color: #d9534f;
+  text-align: center;
+}
+
+.tip {
+  margin-top: 24rpx;
+  text-align: center;
+}

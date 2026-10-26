@@ -1,0 +1,50 @@
+<view class="page" wx:if="{{order}}">
+  <view class="card">
+    <view class="row-between">
+      <view>
+        <text class="order-no">订单 #{{order.id}}</text>
+        <text class="muted order-time">{{order.time}} · {{order.from}}</text>
+      </view>
+      <text class="tag">{{order.statusText}}</text>
+    </view>
+    <view wx:if="{{order.mealTime}}" class="muted mt">用餐时间：{{order.mealTime}}</view>
+    <view wx:if="{{order.note}}" class="note-box">备注：{{order.note}}</view>
+    <view class="actions">
+      <view wx:if="{{order.status === 'pending'}}" class="act act-main" bindtap="moveStatus" data-status="cooking">接单，开始做</view>
+      <view wx:if="{{order.status === 'cooking'}}" class="act act-main" bindtap="moveStatus" data-status="done">做好了</view>
+      <view wx:if="{{order.status === 'pending' || order.status === 'cooking'}}" class="act" bindtap="moveStatus" data-status="cancelled">取消</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">点了什么菜</view>
+    <view wx:for="{{dishes}}" wx:key="key" class="dish">
+      <view class="dish-head">
+        <image wx:if="{{item.cover}}" class="dish-img" src="{{item.cover}}" mode="aspectFill"></image>
+        <view wx:else class="dish-img dish-img-empty">🍲</view>
+        <view class="dish-title">
+          <view class="dish-name">{{item.name}} × {{item.qty}}</view>
+          <view class="muted">{{item.category}}</view>
+        </view>
+      </view>
+
+      <view class="sub-title">原材料</view>
+      <view class="ing-chips">
+        <text wx:for="{{item.ingredients}}" wx:for-item="ing" wx:key="key" class="ing-chip">{{ing.name}}</text>
+      </view>
+      <view wx:if="{{item.ingredients.length === 0}}" class="muted">还没有填原材料</view>
+
+      <view class="sub-title">教程</view>
+      <view wx:if="{{item.source_url}}" class="tutorial-btn" bindtap="openTutorial" data-url="{{item.source_url}}" data-name="{{item.source_title}}">
+        <text class="tutorial-icon">▶</text>
+        <text class="tutorial-name">{{item.source_title || '教学视频链接'}}</text>
+      </view>
+      <view wx:else class="muted">还没有教程链接</view>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>
+
+<view wx:if="{{loading}}" class="empty">正在加载…</view>
+<view wx:if="{{error}}" class="empty">{{error}}</view>

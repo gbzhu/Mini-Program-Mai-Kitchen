@@ -1,0 +1,41 @@
+<view class="page">
+  <view wx:if="{{needLogin}}" class="card login-card">
+    <view class="login-title">登录后才能看到自己的订单</view>
+    <view class="btn" bindtap="goLogin">微信一键登录</view>
+  </view>
+
+  <view wx:for="{{orders}}" wx:key="id" class="card">
+    <view class="row-between">
+      <view>
+        <text class="order-no">订单 #{{item.id}}</text>
+        <text class="muted order-time">{{item.time}}</text>
+      </view>
+      <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+    </view>
+    <view class="dishes">{{item.dishText}}</view>
+    <view wx:if="{{item.mealTime}}" class="muted">用餐时间：{{item.mealTime}}</view>
+    <view wx:if="{{item.note}}" class="note">备注：{{item.note}}</view>
+    <view class="order-actions">
+      <view
+        wx:if="{{item.status === 'done' || item.status === 'cancelled'}}"
+        class="order-act order-act-main"
+        catchtap="reorder"
+        data-id="{{item.id}}"
+      >再来一单</view>
+      <view
+        wx:if="{{item.status === 'pending'}}"
+        class="order-act"
+        catchtap="cancelOrder"
+        data-id="{{item.id}}"
+      >取消这单</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="empty">正在加载…</view>
+  <view wx:if="{{!loading && !needLogin && orders.length === 0}}" class="empty">
+    还没有订单，去点餐吧
+    <view class="btn-ghost go-menu" bindtap="goMenu">去点餐</view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

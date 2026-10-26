@@ -1,0 +1,36 @@
+{
+  "miniprogramRoot": "./",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "家庭点餐",
+  "description": "家庭版点餐小程序：看菜点餐，后台查看做法、原材料与教学视频",
+  "packOptions": {
+    "ignore": [
+      { "type": "file", "value": "package-lock.json" },
+      { "type": "folder", "value": "tests" },
+      { "type": "folder", "value": "麦家厨房-小程序头像_assets" },
+      { "type": "file", "value": "麦家厨房-小程序头像-定稿.png" },
+      { "type": "file", "value": "麦家厨房-小程序头像-定稿-Tiffany蓝.png" },
+      { "type": "file", "value": "麦家厨房-小程序头像.miora" },
+      { "type": "file", "value": "README.md" },
+      { "type": "folder", "value": ".workbuddy" }
+    ],
+    "include": []
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "condition": {},
+  "libVersion": "3.5.5"
+}

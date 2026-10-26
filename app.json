@@ -1,0 +1,36 @@
+{
+  "pages": [
+    "pages/menu/menu",
+    "pages/orders/orders",
+    "pages/mine/mine",
+    "pages/login/login",
+    "pages/dish-detail/dish-detail",
+    "pages/cart/cart",
+    "pages/admin-home/admin-home",
+    "pages/admin-order-detail/admin-order-detail",
+    "pages/admin-dishes/admin-dishes",
+    "pages/admin-dish-edit/admin-dish-edit",
+    "pages/admin-settings/admin-settings"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FF7A45",
+    "navigationBarTitleText": "麦家厨房",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#FFF6EE",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#9A8B84",
+    "selectedColor": "#FF7A45",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/menu/menu", "text": "点餐" },
+      { "pagePath": "pages/orders/orders", "text": "我的订单" },
+      { "pagePath": "pages/mine/mine", "text": "我的" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

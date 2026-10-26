@@ -1,0 +1,98 @@
+<view class="page">
+  <view class="card">
+    <view class="section-title">已选的菜</view>
+    <view wx:for="{{items}}" wx:key="dishId" class="item">
+      <image wx:if="{{item.cover}}" class="item-img" src="{{item.cover}}" mode="aspectFill"></image>
+      <view wx:else class="item-img item-img-empty">🍲</view>
+      <view class="item-body">
+        <view class="item-name">{{item.name}}</view>
+        <view class="item-meta">{{item.category}}</view>
+      </view>
+      <view class="item-remove" bindtap="removeItem" data-id="{{item.dishId}}">不想吃 −</view>
+    </view>
+    <view wx:if="{{items.length === 0}}" class="empty">还没选菜，先去点餐吧</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">什么时候吃</view>
+    <view class="chip-row">
+      <view class="chip {{timeMode === 'asap' ? 'chip-on' : ''}}" bindtap="onAsap">尽快</view>
+      <view class="chip {{timeMode === 'plan' ? 'chip-on' : ''}}" bindtap="onPlan">选个时间</view>
+    </view>
+    <block wx:if="{{timeMode === 'plan'}}">
+      <view class="chip-row">
+        <view class="chip {{dayChoice === '今天' ? 'chip-on' : ''}}" data-day="今天" bindtap="onDay">今天</view>
+        <view class="chip {{dayChoice === '明天' ? 'chip-on' : ''}}" data-day="明天" bindtap="onDay">明天</view>
+        <view class="chip {{dayChoice === '自选' ? 'chip-on' : ''}}" bindtap="openDatePicker">
+          {{dayChoice === '自选' && customDateText ? customDateText : '选日期'}}
+        </view>
+      </view>
+      <view class="chip-row">
+        <view
+          wx:for="{{meals}}"
+          wx:key="*this"
+          class="chip {{mealIndex === index ? 'chip-on' : ''}}"
+          data-index="{{index}}"
+          bindtap="onMeal"
+        >{{item}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="section-title">备注</view>
+    <view class="chip-row">
+      <view
+        wx:for="{{quickNotes}}"
+        wx:key="*this"
+        class="note-chip"
+        data-text="{{item}}"
+        bindtap="addQuickNote"
+      >{{item}}</view>
+    </view>
+    <view class="switch-row">
+      <view class="switch-title">打包工作餐</view>
+      <view class="ios-switch {{packLunch ? 'ios-switch-on' : ''}}" bindtap="togglePack">
+        <view class="ios-switch-knob"></view>
+      </view>
+    </view>
+    <textarea
+      class="note"
+      placeholder="口味偏好、忌口都可以写在这里…"
+      maxlength="200"
+      value="{{note}}"
+      bindinput="onNote"
+    ></textarea>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>
+
+<view class="bottom-bar">
+  <view class="total-text">共 {{total}} 道菜</view>
+  <view class="submit {{submitting ? 'btn-disabled' : ''}}" bindtap="submit">下单</view>
+</view>
+
+<view
+  class="date-mask {{showDatePicker ? 'date-mask-show' : ''}}"
+  bindtap="closeDatePicker"
+></view>
+<view class="date-card {{showDatePicker ? 'date-card-show' : ''}}">
+  <view class="date-card-title">想吃哪天？</view>
+  <scroll-view scroll-y class="date-list">
+    <view
+      wx:for="{{dateOptions}}"
+      wx:key="value"
+      class="date-option {{tempDateIndex === index ? 'date-option-on' : ''}}"
+      data-index="{{index}}"
+      bindtap="onPickDate"
+    >
+      <text>{{item.label}}</text>
+      <text wx:if="{{tempDateIndex === index}}" class="date-check">✓</text>
+    </view>
+  </scroll-view>
+  <view class="date-card-btns">
+    <view class="date-btn date-btn-ghost" bindtap="closeDatePicker">取消</view>
+    <view class="date-btn date-btn-main" bindtap="confirmDatePicker">确定</view>
+  </view>
+</view>

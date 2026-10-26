@@ -1,0 +1,105 @@
+<view class="menu-page">
+  <view class="hero">
+    <view class="hero-ad">广告招租</view>
+    <view class="hero-title">想吃什么您点</view>
+    <view class="hero-sub">选好菜下单，厨房这边就能看到菜单</view>
+  </view>
+
+  <view wx:if="{{!loading && !error}}" class="menu-body">
+    <scroll-view
+      class="side"
+      scroll-y
+      scroll-into-view="{{sideToId}}"
+      scroll-with-animation
+    >
+      <view
+        wx:for="{{categories}}"
+        wx:key="*this"
+        id="side-{{index}}"
+        class="side-item {{activeCat === index ? 'side-on' : ''}} {{catHasDish[index] ? '' : 'side-empty'}}"
+        bindtap="onCat"
+        data-index="{{index}}"
+        data-has="{{catHasDish[index]}}"
+      >{{item}}</view>
+      <view class="side-bottom"></view>
+    </scroll-view>
+
+    <scroll-view
+      class="menu-list"
+      scroll-y
+      scroll-into-view="{{scrollToId}}"
+      scroll-with-animation
+      bindscroll="onListScroll"
+    >
+      <view wx:for="{{sections}}" wx:key="cat" class="section">
+        <view class="cat-banner" id="cat-{{item.catIndex}}">
+          <view class="cat-banner-name">{{item.cat}}</view>
+        </view>
+        <view
+          wx:for="{{item.dishes}}"
+          wx:for-item="dish"
+          wx:key="id"
+          class="dish-row"
+          bindtap="openDish"
+          data-id="{{dish.id}}"
+        >
+          <image wx:if="{{dish.cover}}" class="dish-img" src="{{dish.cover}}" mode="aspectFill"></image>
+          <view wx:else class="dish-img dish-img-empty">🍲</view>
+          <view class="dish-info">
+            <view class="dish-name">{{dish.name}}</view>
+            <view class="dish-summary">{{dish.summary}}</view>
+            <view class="dish-actions">
+              <view
+                class="add-btn {{dish.selected ? 'add-btn-off' : ''}}"
+                catchtap="toggleWant"
+                data-id="{{dish.id}}"
+              >{{dish.selected ? '不想吃 −' : '想吃 +'}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{sections.length === 0}}" class="empty">
+        还没有菜品，管理员可以在「我的 → 管理后台」里添加
+      </view>
+      <view class="list-bottom"></view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{loading}}" class="empty">正在加载菜单…</view>
+  <view wx:if="{{error}}" class="empty">{{error}}</view>
+</view>
+
+<view wx:if="{{cartCount > 0}}" class="cart-bar">
+  <view class="cart-info" bindtap="openCartPanel">
+    <text class="cart-num">{{cartCount}}</text>
+    <text class="cart-label">道菜已选好</text>
+    <text class="cart-arrow">∧</text>
+  </view>
+  <view class="cart-submit" bindtap="goCart">去下单</view>
+</view>
+
+<view
+  class="panel-mask {{showCartPanel ? 'panel-mask-show' : ''}}"
+  bindtap="closeCartPanel"
+></view>
+<view class="cart-panel {{showCartPanel ? 'cart-panel-show' : ''}}">
+  <view class="panel-head">
+    <text class="panel-title">已选的菜（{{cartCount}}）</text>
+    <text class="panel-close" bindtap="closeCartPanel">收起</text>
+  </view>
+  <scroll-view scroll-y class="panel-list">
+    <view wx:for="{{cartItems}}" wx:key="dishId" class="panel-item">
+      <image wx:if="{{item.cover}}" class="panel-img" src="{{item.cover}}" mode="aspectFill"></image>
+      <view wx:else class="panel-img panel-img-empty">🍲</view>
+      <view class="panel-item-body">
+        <view class="panel-name">{{item.name}}</view>
+        <view class="panel-cat">{{item.category}}</view>
+      </view>
+      <view class="panel-remove" catchtap="removeFromPanel" data-id="{{item.dishId}}">不想吃 −</view>
+    </view>
+    <view wx:if="{{cartItems.length === 0}}" class="panel-empty">还没有选菜，去点几道想吃的吧</view>
+  </scroll-view>
+  <view class="panel-foot">
+    <view class="panel-submit" bindtap="goCart">去下单</view>
+  </view>
+</view>

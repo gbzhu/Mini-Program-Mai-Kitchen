@@ -1,0 +1,29 @@
+<view class="page">
+  <view class="card add-card" bindtap="create">+ 新增一道菜</view>
+
+  <view wx:for="{{dishes}}" wx:key="id" class="card dish-card">
+    <view class="dish-head">
+      <image wx:if="{{item.cover}}" class="dish-img" src="{{item.cover}}" mode="aspectFill"></image>
+      <view wx:else class="dish-img dish-img-empty">🍲</view>
+      <view class="dish-title">
+        <view class="dish-name">{{item.name}}</view>
+        <view class="muted">{{item.category}} · {{item.minutes}} 分钟 · {{item.ingredients.length}} 种原料 · {{item.steps.length}} 步</view>
+        <view class="tags">
+          <text class="tag {{item.available ? '' : 'tag-gray'}}">{{item.available ? '在架上' : '已下架'}}</text>
+          <text wx:if="{{item.hasVideo}}" class="tag tag-green">有教学视频</text>
+          <text wx:else class="tag tag-gray">缺视频</text>
+        </view>
+      </view>
+    </view>
+    <view class="dish-actions">
+      <view class="mini-btn" bindtap="edit" data-id="{{item.id}}">编辑</view>
+      <view class="mini-btn" bindtap="toggle" data-id="{{item.id}}">{{item.available ? '下架' : '上架'}}</view>
+      <view class="mini-btn mini-danger" bindtap="remove" data-id="{{item.id}}">删除</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="empty">正在加载…</view>
+  <view wx:if="{{!loading && dishes.length === 0}}" class="empty">还没有菜品，点上面新增</view>
+
+  <view class="safe-bottom"></view>
+</view>

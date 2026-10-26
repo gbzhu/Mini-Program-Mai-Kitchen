@@ -1,0 +1,105 @@
+.tip {
+  background: #fff3cd;
+  border: 2rpx solid #ffd98a;
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.tip-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #a35a00;
+}
+
+.tip-body {
+  font-size: 26rpx;
+  color: #8a5a10;
+  margin-top: 8rpx;
+}
+
+.tip-close {
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  color: #ff7a45;
+}
+
+.filters {
+  white-space: nowrap;
+  margin-bottom: 8rpx;
+}
+
+.filter-wrap {
+  display: inline-flex;
+  padding: 4rpx 0 12rpx;
+}
+
+.filter {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  margin-right: 16rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  color: #7a6a62;
+  font-size: 26rpx;
+}
+
+.filter-on {
+  background: #ff7a45;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.order-no {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.order-time {
+  margin-left: 16rpx;
+}
+
+.dishes {
+  font-size: 28rpx;
+  color: #33241d;
+  margin-top: 16rpx;
+}
+
+.note {
+  font-size: 25rpx;
+  color: #8a7770;
+  margin-top: 10rpx;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+}
+
+.act {
+  padding: 12rpx 32rpx;
+  border-radius: 999rpx;
+  background: #f2ece8;
+  color: #8a7770;
+  font-size: 26rpx;
+  margin-left: 16rpx;
+}
+
+.act-main {
+  background: #ff7a45;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.act-danger {
+  background: #fdeceb;
+  color: #e05252;
+}
+
+.manage-entry {
+  text-align: center;
+  font-size: 28rpx;
+  color: #ff7a45;
+  font-weight: 600;
+}

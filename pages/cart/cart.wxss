@@ -1,0 +1,270 @@
+.item {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f7efe9;
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.item-img {
+  width: 110rpx;
+  height: 110rpx;
+  border-radius: 16rpx;
+  background: #fff1e6;
+  flex-shrink: 0;
+}
+
+.item-img-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+}
+
+.item-body {
+  flex: 1;
+  padding: 0 20rpx;
+  min-width: 0;
+}
+
+.item-name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.item-meta {
+  font-size: 23rpx;
+  color: #b3a49c;
+  margin-top: 6rpx;
+}
+
+.item-remove {
+  font-size: 24rpx;
+  color: #e05252;
+  background: #fdeceb;
+  border-radius: 999rpx;
+  padding: 10rpx 22rpx;
+  flex-shrink: 0;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 14rpx;
+}
+
+.chip-row:last-of-type {
+  margin-bottom: 0;
+}
+
+.chip {
+  padding: 12rpx 32rpx;
+  border-radius: 999rpx;
+  background: #fff6ee;
+  color: #7a6a62;
+  font-size: 26rpx;
+  margin-right: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.chip-on {
+  background: #ff7a45;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.note-chip {
+  padding: 10rpx 26rpx;
+  border-radius: 999rpx;
+  background: #f2ece8;
+  color: #9a8b84;
+  font-size: 25rpx;
+  margin-right: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff6ee;
+  border-radius: 18rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 18rpx;
+}
+
+.switch-title {
+  font-size: 29rpx;
+  color: #33241d;
+  font-weight: 600;
+}
+
+.switch-sub {
+  font-size: 23rpx;
+  color: #b3a49c;
+  margin-top: 4rpx;
+}
+
+.ios-switch {
+  width: 92rpx;
+  height: 52rpx;
+  border-radius: 999rpx;
+  background: #e0d9d4;
+  transition: background 0.25s ease;
+  flex-shrink: 0;
+  padding: 4rpx;
+  box-sizing: border-box;
+}
+
+.ios-switch-on {
+  background: #34c759;
+}
+
+.ios-switch-knob {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.2);
+  transition: transform 0.25s ease;
+  transform: translateX(0);
+}
+
+.ios-switch-on .ios-switch-knob {
+  transform: translateX(40rpx);
+}
+
+.note {
+  width: 100%;
+  min-height: 140rpx;
+  background: #fff6ee;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 32rpx;
+  background: #ffffff;
+  box-shadow: 0 -6rpx 24rpx rgba(190, 130, 90, 0.14);
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+}
+
+.total-text {
+  font-size: 28rpx;
+  color: #8a7770;
+}
+
+.submit {
+  background: #ff7a45;
+  color: #ffffff;
+  border-radius: 999rpx;
+  padding: 22rpx 80rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.date-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(51, 36, 29, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 90;
+}
+
+.date-mask-show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.date-card {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 28rpx 28rpx 0 0;
+  transform: translateY(105%);
+  transition: transform 0.28s ease;
+  z-index: 91;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.date-card-show {
+  transform: translateY(0);
+}
+
+.date-card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #33241d;
+  text-align: center;
+  padding: 30rpx 0 10rpx;
+}
+
+.date-list {
+  max-height: 50vh;
+  padding: 10rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.date-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 20rpx;
+  font-size: 29rpx;
+  color: #6d5b53;
+  border-bottom: 1rpx solid #f7efe9;
+}
+
+.date-option-on {
+  color: #ff7a45;
+  font-weight: 600;
+}
+
+.date-check {
+  color: #ff7a45;
+  font-weight: 700;
+}
+
+.date-card-btns {
+  display: flex;
+  padding: 20rpx 32rpx 24rpx;
+}
+
+.date-btn {
+  flex: 1;
+  text-align: center;
+  border-radius: 999rpx;
+  padding: 20rpx 0;
+  font-size: 29rpx;
+  font-weight: 600;
+}
+
+.date-btn-ghost {
+  background: #fff1e6;
+  color: #ff7a45;
+  margin-right: 20rpx;
+}
+
+.date-btn-main {
+  background: #ff7a45;
+  color: #ffffff;
+}

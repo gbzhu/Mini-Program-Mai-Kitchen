@@ -1,0 +1,184 @@
+.order-no {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.order-time {
+  margin-left: 16rpx;
+}
+
+.mt {
+  margin-top: 12rpx;
+}
+
+.note-box {
+  margin-top: 14rpx;
+  background: #fff6ee;
+  border-radius: 14rpx;
+  padding: 16rpx 20rpx;
+  font-size: 26rpx;
+  color: #8a5a10;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+}
+
+.act {
+  padding: 12rpx 32rpx;
+  border-radius: 999rpx;
+  background: #f2ece8;
+  color: #8a7770;
+  font-size: 26rpx;
+  margin-left: 16rpx;
+}
+
+.act-main {
+  background: #ff7a45;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ing-chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.ing-chip {
+  font-size: 27rpx;
+  color: #6d5b53;
+  background: #fff6ee;
+  border-radius: 999rpx;
+  padding: 12rpx 26rpx;
+  margin-right: 16rpx;
+  margin-bottom: 14rpx;
+}
+
+.tutorial-btn {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #ff9a5b, #ff6b35);
+  color: #ffffff;
+  border-radius: 18rpx;
+  padding: 24rpx 28rpx;
+}
+
+.tutorial-icon {
+  font-size: 26rpx;
+  margin-right: 16rpx;
+}
+
+.tutorial-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+}
+
+.dish {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f3e9e2;
+}
+
+.dish:last-child {
+  border-bottom: none;
+}
+
+.dish-head {
+  display: flex;
+  align-items: center;
+}
+
+.dish-img {
+  width: 130rpx;
+  height: 130rpx;
+  border-radius: 18rpx;
+  background: #fff1e6;
+  flex-shrink: 0;
+}
+
+.dish-img-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+}
+
+.dish-title {
+  padding-left: 20rpx;
+}
+
+.dish-name {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.sub-title {
+  font-size: 26rpx;
+  color: #ff7a45;
+  font-weight: 600;
+  margin: 20rpx 0 6rpx;
+}
+
+.step {
+  display: flex;
+  margin-bottom: 18rpx;
+}
+
+.step-index {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: #ff7a45;
+  color: #ffffff;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 16rpx;
+}
+
+.step-body {
+  flex: 1;
+}
+
+.step-text {
+  font-size: 27rpx;
+  color: #33241d;
+}
+
+.step-tip {
+  font-size: 23rpx;
+  color: #c08a5e;
+  background: #fff6ee;
+  border-radius: 12rpx;
+  padding: 8rpx 14rpx;
+  margin-top: 8rpx;
+}
+
+.video-block {
+  margin-bottom: 28rpx;
+}
+
+.video-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 12rpx;
+}
+
+.video {
+  width: 100%;
+  height: 380rpx;
+  border-radius: 18rpx;
+  background: #000000;
+}
+
+.source-url {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #ff7a45;
+  word-break: break-all;
+}

@@ -1,0 +1,10 @@
+<view class="page">
+  <view class="card">
+    <view class="section-title">修改管理口令</view>
+    <view class="muted tip-text">家里其他人输入这个口令就能成为管理员，初始口令是 888888</view>
+    <input class="input" password placeholder="当前口令" value="{{oldPass}}" data-field="oldPass" bindinput="onInput" />
+    <input class="input" password placeholder="新口令（至少 6 位）" value="{{newPass}}" data-field="newPass" bindinput="onInput" />
+    <input class="input" password placeholder="再输一次新口令" value="{{confirmPass}}" data-field="confirmPass" bindinput="onInput" />
+    <view class="btn {{saving ? 'btn-disabled' : ''}}" bindtap="save">保存</view>
+  </view>
+</view>

@@ -1,0 +1,25 @@
+# macOS and editor temporary files
+.DS_Store
+._*
+*.swp
+*.swo
+*~
+
+# Local WorkBuddy metadata and history
+.workbuddy/
+.wbapp_*
+
+# WeChat Developer Tools private configuration
+project.private.config.json
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies, generated output and logs
+node_modules/
+miniprogram_npm/
+dist/
+coverage/
+*.log

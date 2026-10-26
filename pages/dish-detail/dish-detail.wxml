@@ -1,0 +1,39 @@
+<view class="page" wx:if="{{dish}}">
+  <image wx:if="{{cover}}" class="cover" src="{{cover}}" mode="aspectFill"></image>
+  <view wx:else class="cover cover-empty">🍲</view>
+
+  <view class="card">
+    <view class="title-row">
+      <text class="title">{{dish.name}}</text>
+      <text class="tag">{{dish.category}}</text>
+    </view>
+    <view class="summary">{{dish.summary}}</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">原材料</view>
+    <view class="ing-chips">
+      <text wx:for="{{dish.ingredients}}" wx:key="key" class="ing-chip">{{item.name}}</text>
+    </view>
+    <view wx:if="{{dish.ingredients.length === 0}}" class="muted">还没有填原材料</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">教程</view>
+    <view wx:if="{{dish.source_url}}" class="tutorial-btn" bindtap="openTutorial">
+      <text class="tutorial-icon">▶</text>
+      <text class="tutorial-name">{{dish.source_title || '教学视频链接'}}</text>
+    </view>
+    <view wx:else class="muted">还没有教程链接，可以让管理员在后台加上</view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>
+
+<view wx:if="{{loading}}" class="empty">正在加载…</view>
+<view wx:if="{{error}}" class="empty">{{error}}</view>
+
+<view wx:if="{{dish}}" class="bottom-bar">
+  <view class="bar-btn bar-ghost" bindtap="goCart">看看已选</view>
+  <view class="bar-btn {{selected ? 'bar-remove' : 'bar-main'}}" bindtap="toggleWant">{{selected ? '不想吃了 −' : '想吃这道 +'}}</view>
+</view>
