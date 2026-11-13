@@ -2,7 +2,7 @@
   <view class="hero">
     <view class="hero-ad">广告招租</view>
     <view class="hero-title">想吃什么您点</view>
-    <view class="hero-sub">选好菜下单，厨房这边就能看到菜单</view>
+    <view class="hero-sub">选好菜品下单，皮大厨马上给您安排</view>
   </view>
 
   <view wx:if="{{!loading && !error}}" class="menu-body">
@@ -67,6 +67,27 @@
 
   <view wx:if="{{loading}}" class="empty">正在加载菜单…</view>
   <view wx:if="{{error}}" class="empty">{{error}}</view>
+</view>
+
+<view wx:if="{{showDishModal}}" class="dish-modal-mask" bindtap="closeDishModal">
+  <view class="dish-modal" catchtap="stopModalTap">
+    <view class="dish-modal-close" bindtap="closeDishModal">×</view>
+    <image wx:if="{{modalDish.cover}}" class="dish-modal-image" src="{{modalDish.cover}}" mode="aspectFit"></image>
+    <view wx:else class="dish-modal-image dish-modal-image-empty">🍲</view>
+    <view class="dish-modal-content">
+      <view class="dish-modal-head">
+        <view class="dish-modal-name">{{modalDish.name}}</view>
+        <view class="dish-modal-tag">{{modalDish.category}}</view>
+      </view>
+      <view wx:if="{{modalDish.summary}}" class="dish-modal-summary">{{modalDish.summary}}</view>
+      <view wx:else class="dish-modal-summary dish-modal-summary-empty">这道菜还没有介绍</view>
+      <view
+        class="dish-modal-action {{modalDish.selected ? 'dish-modal-action-remove' : ''}}"
+        bindtap="toggleModalWant"
+      >{{modalDish.selected ? '不想吃了 −' : '想吃这道 +'}}</view>
+    </view>
+  </view>
+  <view class="dish-modal-close-text" bindtap="closeDishModal">关闭</view>
 </view>
 
 <view wx:if="{{cartCount > 0}}" class="cart-bar">

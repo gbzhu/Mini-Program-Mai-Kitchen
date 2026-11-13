@@ -3,11 +3,17 @@
   "compileType": "miniprogram",
   "appid": "touristappid",
   "projectname": "家庭点餐",
-  "description": "家庭版点餐小程序：看菜点餐，后台查看做法、原材料与教学视频",
+  "description": "家庭版点餐小程序：看菜点餐，管理员维护菜品和处理订单",
   "packOptions": {
     "ignore": [
       { "type": "file", "value": "package-lock.json" },
       { "type": "folder", "value": "tests" },
+      { "type": "folder", "value": ".git" },
+      { "type": "file", "value": ".DS_Store" },
+      { "type": "folder", "value": "xhs-downloader" },
+      { "type": "folder", "value": "xhs-minitool-dist" },
+      { "type": "folder", "value": "release" },
+      { "type": "folder", "value": ".skill" },
       { "type": "folder", "value": "麦家厨房-小程序头像_assets" },
       { "type": "file", "value": "麦家厨房-小程序头像-定稿.png" },
       { "type": "file", "value": "麦家厨房-小程序头像-定稿-Tiffany蓝.png" },

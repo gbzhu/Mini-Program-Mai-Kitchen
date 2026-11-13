@@ -4,7 +4,6 @@
     "pages/orders/orders",
     "pages/mine/mine",
     "pages/login/login",
-    "pages/dish-detail/dish-detail",
     "pages/cart/cart",
     "pages/admin-home/admin-home",
     "pages/admin-order-detail/admin-order-detail",

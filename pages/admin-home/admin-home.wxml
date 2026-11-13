@@ -68,7 +68,7 @@
     <view wx:if="{{loading}}" class="empty">正在加载…</view>
     <view wx:if="{{!loading && orders.length === 0}}" class="empty">这个状态下还没有订单</view>
 
-    <view class="card manage-entry" bindtap="goDishes">管理菜品（做法 · 原材料 · 教学视频）›</view>
+    <view class="card manage-entry" bindtap="goDishes">管理菜品 ›</view>
   </view>
 
   <view wx:if="{{checked && !isAdmin}}" class="empty">

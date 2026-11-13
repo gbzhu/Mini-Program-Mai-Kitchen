@@ -2,10 +2,10 @@ const app = getApp()
 const api = require('../../utils/api')
 
 const FILTERS = [
+  { key: 'all', label: '全部' },
   { key: 'pending', label: '待接单' },
   { key: 'cooking', label: '做菜中' },
   { key: 'done', label: '已完成' },
-  { key: 'all', label: '全部' },
 ]
 
 Page({
@@ -14,7 +14,7 @@ Page({
     checked: false,
     isAdmin: false,
     filters: FILTERS,
-    filter: 'pending',
+    filter: 'all',
     orders: [],
     pendingCount: 0,
     tip: null,

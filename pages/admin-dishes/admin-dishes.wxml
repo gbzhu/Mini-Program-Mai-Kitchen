@@ -1,25 +1,59 @@
 <view class="page">
   <view class="card add-card" bindtap="create">+ 新增一道菜</view>
+  <view wx:if="{{!loading && groups.length}}" class="sort-tip">长按右侧拖拽手柄，可调整同类菜品在点餐页的顺序</view>
 
-  <view wx:for="{{dishes}}" wx:key="id" class="card dish-card">
-    <view class="dish-head">
-      <image wx:if="{{item.cover}}" class="dish-img" src="{{item.cover}}" mode="aspectFill"></image>
-      <view wx:else class="dish-img dish-img-empty">🍲</view>
-      <view class="dish-title">
-        <view class="dish-name">{{item.name}}</view>
-        <view class="muted">{{item.category}} · {{item.minutes}} 分钟 · {{item.ingredients.length}} 种原料 · {{item.steps.length}} 步</view>
-        <view class="tags">
-          <text class="tag {{item.available ? '' : 'tag-gray'}}">{{item.available ? '在架上' : '已下架'}}</text>
-          <text wx:if="{{item.hasVideo}}" class="tag tag-green">有教学视频</text>
-          <text wx:else class="tag tag-gray">缺视频</text>
+  <view wx:for="{{groups}}" wx:key="category" wx:for-item="group" wx:for-index="groupIndex" class="category-section">
+    <view class="category-head">
+      <text class="category-name">{{group.category}}</text>
+      <text class="category-count">{{group.items.length}} 道</text>
+    </view>
+    <movable-area class="dish-area" style="height: {{group.areaHeight}}px;">
+      <movable-view
+        wx:for="{{group.items}}"
+        wx:key="id"
+        wx:for-item="item"
+        wx:for-index="itemIndex"
+        class="dish-movable {{item.dragging ? 'dish-movable-dragging' : ''}}"
+        style="height: {{itemHeight}}px;"
+        direction="vertical"
+        x="0"
+        y="{{item.y}}"
+        inertia="{{false}}"
+        out-of-bounds="{{false}}"
+        disabled="{{!item.dragging}}"
+        data-group="{{groupIndex}}"
+        data-index="{{itemIndex}}"
+        bindtouchend="finishDrag"
+        bindtouchcancel="finishDrag"
+      >
+        <view class="card dish-card">
+          <view class="dish-head">
+            <image wx:if="{{item.cover}}" class="dish-img" src="{{item.cover}}" mode="aspectFill"></image>
+            <view wx:else class="dish-img dish-img-empty">🍲</view>
+            <view class="dish-title">
+              <view class="dish-name">{{item.name}}</view>
+              <view class="dish-meta">
+                <text class="tag {{item.available ? '' : 'tag-gray'}}">{{item.available ? '在架上' : '已下架'}}</text>
+                <view class="dish-actions">
+                  <view class="mini-btn" catchtap="edit" data-id="{{item.id}}">编辑</view>
+                  <view class="mini-btn" catchtap="toggle" data-id="{{item.id}}">{{item.available ? '下架' : '上架'}}</view>
+                  <view class="mini-btn mini-danger" catchtap="remove" data-id="{{item.id}}">删除</view>
+                </view>
+              </view>
+            </view>
+            <view
+              class="drag-handle"
+              data-group="{{groupIndex}}"
+              data-index="{{itemIndex}}"
+              bindlongpress="startDrag"
+              bindtouchmove="onDragMove"
+              bindtouchend="finishDrag"
+              bindtouchcancel="finishDrag"
+            >☰</view>
+          </view>
         </view>
-      </view>
-    </view>
-    <view class="dish-actions">
-      <view class="mini-btn" bindtap="edit" data-id="{{item.id}}">编辑</view>
-      <view class="mini-btn" bindtap="toggle" data-id="{{item.id}}">{{item.available ? '下架' : '上架'}}</view>
-      <view class="mini-btn mini-danger" bindtap="remove" data-id="{{item.id}}">删除</view>
-    </view>
+      </movable-view>
+    </movable-area>
   </view>
 
   <view wx:if="{{loading}}" class="empty">正在加载…</view>

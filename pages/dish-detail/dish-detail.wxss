@@ -36,49 +36,6 @@
   margin-top: 18rpx;
 }
 
-.video {
-  width: 100%;
-  height: 400rpx;
-  border-radius: 18rpx;
-  background: #000000;
-}
-
-.ing-chips {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.ing-chip {
-  font-size: 27rpx;
-  color: #6d5b53;
-  background: #fff6ee;
-  border-radius: 999rpx;
-  padding: 12rpx 26rpx;
-  margin-right: 16rpx;
-  margin-bottom: 14rpx;
-}
-
-.tutorial-btn {
-  display: flex;
-  align-items: center;
-  background: linear-gradient(135deg, #ff9a5b, #ff6b35);
-  color: #ffffff;
-  border-radius: 18rpx;
-  padding: 24rpx 28rpx;
-}
-
-.tutorial-icon {
-  font-size: 26rpx;
-  margin-right: 16rpx;
-}
-
-.tutorial-name {
-  font-size: 30rpx;
-  font-weight: 600;
-  flex: 1;
-  min-width: 0;
-}
-
 .bottom-bar {
   position: fixed;
   left: 0;

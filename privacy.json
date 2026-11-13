@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "privacyList": [
+    {
+      "permission": "wx.chooseMedia",
+      "dataType": "album",
+      "label": "选中的照片或视频信息",
+      "describe": "用于管理员上传菜品封面图片"
+    },
+    {
+      "permission": "wx.chooseMedia",
+      "dataType": "camera",
+      "label": "摄像头",
+      "describe": "用于管理员拍摄菜品封面图片"
+    }
+  ]
+}

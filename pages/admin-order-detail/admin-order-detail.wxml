@@ -23,23 +23,13 @@
         <image wx:if="{{item.cover}}" class="dish-img" src="{{item.cover}}" mode="aspectFill"></image>
         <view wx:else class="dish-img dish-img-empty">🍲</view>
         <view class="dish-title">
-          <view class="dish-name">{{item.name}} × {{item.qty}}</view>
+          <view class="dish-name-row">
+            <view class="dish-name">{{item.name}} × {{item.qty}}</view>
+            <view wx:if="{{item.inspirationSource}}" class="inspiration-tag">{{item.inspirationSource}}</view>
+          </view>
           <view class="muted">{{item.category}}</view>
         </view>
       </view>
-
-      <view class="sub-title">原材料</view>
-      <view class="ing-chips">
-        <text wx:for="{{item.ingredients}}" wx:for-item="ing" wx:key="key" class="ing-chip">{{ing.name}}</text>
-      </view>
-      <view wx:if="{{item.ingredients.length === 0}}" class="muted">还没有填原材料</view>
-
-      <view class="sub-title">教程</view>
-      <view wx:if="{{item.source_url}}" class="tutorial-btn" bindtap="openTutorial" data-url="{{item.source_url}}" data-name="{{item.source_title}}">
-        <text class="tutorial-icon">▶</text>
-        <text class="tutorial-name">{{item.source_title || '教学视频链接'}}</text>
-      </view>
-      <view wx:else class="muted">还没有教程链接</view>
     </view>
   </view>
 

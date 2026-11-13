@@ -10,23 +10,6 @@
     <view class="summary">{{dish.summary}}</view>
   </view>
 
-  <view class="card">
-    <view class="section-title">原材料</view>
-    <view class="ing-chips">
-      <text wx:for="{{dish.ingredients}}" wx:key="key" class="ing-chip">{{item.name}}</text>
-    </view>
-    <view wx:if="{{dish.ingredients.length === 0}}" class="muted">还没有填原材料</view>
-  </view>
-
-  <view class="card">
-    <view class="section-title">教程</view>
-    <view wx:if="{{dish.source_url}}" class="tutorial-btn" bindtap="openTutorial">
-      <text class="tutorial-icon">▶</text>
-      <text class="tutorial-name">{{dish.source_title || '教学视频链接'}}</text>
-    </view>
-    <view wx:else class="muted">还没有教程链接，可以让管理员在后台加上</view>
-  </view>
-
   <view class="safe-bottom"></view>
 </view>
 

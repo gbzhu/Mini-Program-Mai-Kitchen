@@ -50,12 +50,6 @@
         bindtap="addQuickNote"
       >{{item}}</view>
     </view>
-    <view class="switch-row">
-      <view class="switch-title">打包工作餐</view>
-      <view class="ios-switch {{packLunch ? 'ios-switch-on' : ''}}" bindtap="togglePack">
-        <view class="ios-switch-knob"></view>
-      </view>
-    </view>
     <textarea
       class="note"
       placeholder="口味偏好、忌口都可以写在这里…"
@@ -63,6 +57,12 @@
       value="{{note}}"
       bindinput="onNote"
     ></textarea>
+    <view class="switch-row">
+      <view class="switch-title">打包工作餐</view>
+      <view class="ios-switch {{packLunch ? 'ios-switch-on' : ''}}" bindtap="togglePack">
+        <view class="ios-switch-knob"></view>
+      </view>
+    </view>
   </view>
 
   <view class="safe-bottom"></view>

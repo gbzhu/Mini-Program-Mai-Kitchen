@@ -5,14 +5,76 @@
   color: #ff7a45;
 }
 
+.sort-tip {
+  margin: -4rpx 4rpx 24rpx;
+  color: #9b877e;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.category-section {
+  margin-bottom: 28rpx;
+}
+
+.category-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 6rpx 14rpx;
+}
+
+.category-name {
+  color: #33241d;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.category-count {
+  color: #a8958c;
+  font-size: 24rpx;
+}
+
+.dish-area {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.dish-movable {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  padding-bottom: 18rpx;
+  box-sizing: border-box;
+}
+
+.dish-movable-dragging {
+  z-index: 20;
+  opacity: 0.96;
+  transform: scale(1.015);
+}
+
+.dish-card {
+  height: 172rpx;
+  margin-bottom: 0;
+  padding: 20rpx 22rpx;
+  box-sizing: border-box;
+}
+
+.dish-movable-dragging .dish-card {
+  border: 2rpx solid #ffb189;
+  box-shadow: 0 16rpx 40rpx rgba(255, 107, 53, 0.24);
+}
+
 .dish-head {
   display: flex;
+  align-items: center;
 }
 
 .dish-img {
-  width: 150rpx;
-  height: 150rpx;
-  border-radius: 20rpx;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 18rpx;
   background: #fff1e6;
   flex-shrink: 0;
 }
@@ -21,37 +83,66 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 60rpx;
+  font-size: 54rpx;
 }
 
 .dish-title {
   flex: 1;
-  padding-left: 22rpx;
+  padding-left: 20rpx;
   min-width: 0;
 }
 
 .dish-name {
-  font-size: 32rpx;
+  overflow: hidden;
+  font-size: 30rpx;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.tags {
-  margin-top: 10rpx;
+.dish-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.dish-meta .tag {
+  flex-shrink: 0;
+  margin-right: 8rpx;
+}
+
+.drag-handle {
+  width: 64rpx;
+  height: 120rpx;
+  line-height: 120rpx;
+  flex-shrink: 0;
+  text-align: center;
+  color: #b09a90;
+  font-size: 44rpx;
+  user-select: none;
+}
+
+.dish-movable-dragging .drag-handle {
+  color: #ff6b35;
 }
 
 .dish-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  margin-top: 20rpx;
+  min-width: 0;
 }
 
 .mini-btn {
-  padding: 10rpx 28rpx;
+  padding: 7rpx 14rpx;
   border-radius: 999rpx;
   background: #fff1e6;
   color: #ff7a45;
-  font-size: 25rpx;
-  margin-left: 14rpx;
+  font-size: 22rpx;
+  line-height: 1.35;
+  white-space: nowrap;
+  margin-left: 8rpx;
 }
 
 .mini-danger {

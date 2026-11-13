@@ -93,6 +93,7 @@
   background: #fff6ee;
   border-radius: 18rpx;
   padding: 22rpx 24rpx;
+  margin-top: 20rpx;
   margin-bottom: 18rpx;
 }
 

@@ -2,7 +2,7 @@
 const { cloud, publicConfig } = require('./cloud')
 
 const DISH_COLUMNS =
-  'id, owner_id, name, category, cover_path, cover_url, summary, difficulty, minutes, ingredients, steps, video_path, video_url, video_cover_path, source_title, source_url, available, sort, created_at, updated_at'
+  'id, owner_id, name, category, cover_path, cover_url, summary, difficulty, minutes, ingredients, steps, video_path, video_url, video_cover_path, source_title, source_url, tutorial_images, show_video_tutorial, show_image_tutorial, available, sort, created_at, updated_at'
 
 const ORDER_COLUMNS = 'id, owner_id, owner_name, items, note, meal_time, status, created_at, updated_at'
 
@@ -123,6 +123,9 @@ function dishPayload(input) {
     video_cover_path: input.video_cover_path || null,
     source_title: input.source_title || '',
     source_url: input.source_url || '',
+    tutorial_images: Array.isArray(input.tutorial_images) ? input.tutorial_images : [],
+    show_video_tutorial: input.show_video_tutorial === false ? false : true,
+    show_image_tutorial: input.show_image_tutorial === false ? false : true,
     available: input.available === false ? false : true,
     sort: Number(input.sort) || 0,
     updated_at: new Date().toISOString(),
@@ -144,6 +147,19 @@ async function saveDish(input) {
     '新增失败',
   )
   if (!rows || !rows.length) throw new Error('新增失败：只有管理员可以添加菜品')
+  return rows[0]
+}
+
+async function updateDishSort(id, sort) {
+  const rows = unwrap(
+    await cloud.database
+      .from('dishes')
+      .update({ sort: Number(sort) || 0, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select('id, sort'),
+    '保存排序失败',
+  )
+  if (!rows || !rows.length) throw new Error('排序未保存：菜品不存在，或你不是管理员')
   return rows[0]
 }
 
@@ -422,6 +438,7 @@ module.exports = {
   getDish,
   getDishesByIds,
   saveDish,
+  updateDishSort,
   deleteDish,
   createOrder,
   listOrders,

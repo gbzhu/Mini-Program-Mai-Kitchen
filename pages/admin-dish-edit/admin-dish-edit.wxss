@@ -54,6 +54,37 @@
   font-size: 28rpx;
 }
 
+.inspiration-options {
+  display: flex;
+  margin: 0 -6rpx;
+}
+
+.inspiration-option {
+  flex: 1;
+  min-width: 0;
+  margin: 0 6rpx;
+  padding: 20rpx 8rpx;
+  box-sizing: border-box;
+  border: 2rpx solid #f0e4dc;
+  border-radius: 16rpx;
+  text-align: center;
+  color: #78645b;
+  background: #fffaf6;
+  font-size: 25rpx;
+}
+
+.inspiration-option-on {
+  border-color: #ff7a45;
+  color: #ff6b35;
+  background: #fff1e6;
+  font-weight: 600;
+}
+
+.inspiration-tip {
+  margin-top: 16rpx;
+  font-size: 23rpx;
+}
+
 .upload-row {
   display: flex;
 }
@@ -84,52 +115,6 @@
   padding: 14rpx 28rpx;
   font-size: 26rpx;
   margin-bottom: 16rpx;
-}
-
-.video {
-  width: 100%;
-  height: 360rpx;
-  border-radius: 18rpx;
-  background: #000000;
-  margin-bottom: 16rpx;
-}
-
-.line {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12rpx;
-}
-
-.flex1 {
-  flex: 1;
-  min-width: 0;
-  margin-bottom: 0;
-  margin-right: 12rpx;
-}
-
-.del {
-  color: #b3a49c;
-  font-size: 28rpx;
-  padding: 0 8rpx;
-}
-
-.step-edit {
-  border-bottom: 1rpx solid #f3e9e2;
-  padding-bottom: 16rpx;
-  margin-bottom: 16rpx;
-}
-
-.step-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10rpx;
-}
-
-.step-no {
-  font-size: 26rpx;
-  color: #ff7a45;
-  font-weight: 600;
 }
 
 .tip-text {

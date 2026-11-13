@@ -2,7 +2,7 @@ const app = getApp()
 const api = require('../../utils/api')
 
 const MEALS = ['早餐', '午餐', '晚餐']
-const QUICK_NOTES = ['不要香菜', '不要葱', '少量葱']
+const QUICK_NOTES = ['不要香菜', '不要葱', '少量葱', '来点垃圾肠']
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
 Page({

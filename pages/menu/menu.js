@@ -1,7 +1,7 @@
 const app = getApp()
 const api = require('../../utils/api')
 
-const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '其他', '主食', '饮品']
+const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '快手菜', '其他', '主食', '饮品']
 
 Page({
   data: {
@@ -16,18 +16,27 @@ Page({
     cartCount: 0,
     showCartPanel: false,
     cartItems: [],
+    showDishModal: false,
+    modalDish: null,
   },
 
   onShow() {
+    if (this.allDishes) {
+      // 从详情、订单等页面返回时先保留当前菜单，只同步选择状态并在后台更新数据。
+      this.syncCartState()
+      this.load({ silent: true })
+      return
+    }
     this.load()
   },
 
   onPullDownRefresh() {
-    this.load().then(() => wx.stopPullDownRefresh())
+    this.load({ silent: true }).then(() => wx.stopPullDownRefresh())
   },
 
-  async load() {
-    this.setData({ loading: true, error: '' })
+  async load(options) {
+    const silent = !!(options && options.silent && this.allDishes)
+    if (!silent) this.setData({ loading: true, error: '' })
     try {
       const dishes = await api.listDishes()
       const available = dishes.filter((dish) => dish.available !== false)
@@ -41,10 +50,12 @@ Page({
           cover: api.coverOf(dish, urlMap),
         }),
       )
-      this.setData({ loading: false })
+      this.setData({ loading: false, error: '' })
       this.syncCartState()
     } catch (error) {
-      this.setData({ loading: false, error: error.message || '加载失败' })
+      if (!silent) {
+        this.setData({ loading: false, error: error.message || '加载失败' })
+      }
     }
   },
 
@@ -162,7 +173,33 @@ Page({
 
   openDish(event) {
     const id = event.currentTarget.dataset.id
-    wx.navigateTo({ url: `/pages/dish-detail/dish-detail?id=${id}` })
+    const dish = (this.allDishes || []).filter((item) => item.id === id)[0]
+    if (!dish) return
+    this.setData({
+      showCartPanel: false,
+      showDishModal: true,
+      modalDish: Object.assign({}, dish, { selected: app.inCart(id) }),
+    })
+  },
+
+  closeDishModal() {
+    this.setData({ showDishModal: false, modalDish: null })
+  },
+
+  stopModalTap() {},
+
+  toggleModalWant() {
+    const dish = this.data.modalDish
+    if (!dish) return
+    if (app.inCart(dish.id)) {
+      app.removeFromCart(dish.id)
+      wx.showToast({ title: `已移除 ${dish.name}`, icon: 'none' })
+    } else {
+      app.addToCart(dish)
+      wx.showToast({ title: `已加入 ${dish.name}`, icon: 'none' })
+    }
+    this.syncCartState()
+    this.setData({ 'modalDish.selected': app.inCart(dish.id) })
   },
 
   toggleWant(event) {

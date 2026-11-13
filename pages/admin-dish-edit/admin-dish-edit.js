@@ -1,25 +1,9 @@
 const app = getApp()
 const api = require('../../utils/api')
 
-const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '其他', '主食', '饮品']
-const PLATFORMS = ['小红书', 'B站', '其他']
+const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '快手菜', '其他', '主食', '饮品']
+const INSPIRATION_SOURCES = ['小红书', 'B站', '皮大厨私房菜']
 
-let seq = 0
-function nextKey(prefix) {
-  seq += 1
-  return `${prefix}${seq}`
-}
-function platformIndexOf(sourceTitle) {
-  const title = String(sourceTitle || '')
-  if (title.indexOf('小红书') >= 0) return 0
-  if (title.indexOf('B站') >= 0 || title.indexOf('b站') >= 0) return 1
-  return 2
-}
-
-function rowIngredient(source) {
-  const row = source || { name: '', amount: '' }
-  return { key: nextKey('i'), name: row.name || '', amount: row.amount || '' }
-}
 function emptyForm() {
   return {
     id: 0,
@@ -30,11 +14,7 @@ function emptyForm() {
     minutes: 20,
     cover_path: '',
     cover_url: '',
-    video_path: '',
-    video_url: '',
-    video_cover_path: '',
     source_title: '',
-    source_url: '',
     available: true,
     sort: 0,
   }
@@ -44,12 +24,20 @@ Page({
   data: {
     isNew: true,
     form: emptyForm(),
-    ingredients: [rowIngredient()],
-    steps: [],
+    legacyContent: {
+      ingredients: [],
+      steps: [],
+      video_path: '',
+      video_url: '',
+      video_cover_path: '',
+      tutorial_images: [],
+      show_video_tutorial: true,
+      show_image_tutorial: true,
+      source_url: '',
+    },
     categories: CATEGORIES,
     categoryIndex: 0,
-    platforms: PLATFORMS,
-    platformIndex: 0,
+    inspirationSources: INSPIRATION_SOURCES,
     coverLocal: '',
     saving: false,
     uploadingCover: false,
@@ -84,21 +72,23 @@ Page({
           minutes: dish.minutes || 20,
           cover_path: dish.cover_path || '',
           cover_url: dish.cover_url || '',
-          video_path: dish.video_path || '',
-          video_url: dish.video_url || '',
-          video_cover_path: dish.video_cover_path || '',
-          source_title: dish.source_title || '',
-          source_url: dish.source_url || '',
+          source_title: INSPIRATION_SOURCES.indexOf(dish.source_title) >= 0 ? dish.source_title : '',
           available: dish.available !== false,
           sort: dish.sort || 0,
         },
-        ingredients: (dish.ingredients || []).length
-          ? dish.ingredients.map(rowIngredient)
-          : [rowIngredient()],
-        steps: dish.steps || [],
+        legacyContent: {
+          ingredients: dish.ingredients || [],
+          steps: dish.steps || [],
+          video_path: dish.video_path || '',
+          video_url: dish.video_url || '',
+          video_cover_path: dish.video_cover_path || '',
+          tutorial_images: Array.isArray(dish.tutorial_images) ? dish.tutorial_images : [],
+          show_video_tutorial: dish.show_video_tutorial !== false,
+          show_image_tutorial: dish.show_image_tutorial !== false,
+          source_url: dish.source_url || '',
+        },
         coverLocal: dish.cover_url || '',
         categoryIndex: Math.max(0, CATEGORIES.indexOf(dish.category || '其他')),
-        platformIndex: platformIndexOf(dish.source_title),
       })
       if (dish.cover_path) {
         const url = await api.signedUrl(dish.cover_path, 3600)
@@ -113,7 +103,8 @@ Page({
 
   onInput(event) {
     const field = event.currentTarget.dataset.field
-    this.setData({ [`form.${field}`]: event.detail.value })
+    const value = event.detail.value
+    this.setData({ [`form.${field}`]: value })
   },
 
   onSwitch(event) {
@@ -125,31 +116,20 @@ Page({
     this.setData({ categoryIndex: index, 'form.category': CATEGORIES[index] })
   },
 
-  onPlatform(event) {
-    const index = Number(event.detail.value)
-    this.setData({ platformIndex: index })
-  },
-
-  addIngredient() {
-    this.data.ingredients.push(rowIngredient())
-    this.setData({ ingredients: this.data.ingredients })
-  },
-
-  onIngredient(event) {
-    const index = Number(event.currentTarget.dataset.index)
-    const field = event.currentTarget.dataset.field
-    this.setData({ [`ingredients[${index}].${field}`]: event.detail.value })
-  },
-
-  removeIngredient(event) {
-    const index = Number(event.currentTarget.dataset.index)
-    this.data.ingredients.splice(index, 1)
-    this.setData({
-      ingredients: this.data.ingredients.length ? this.data.ingredients : [rowIngredient()],
-    })
+  selectInspiration(event) {
+    const source = event.currentTarget.dataset.source
+    if (INSPIRATION_SOURCES.indexOf(source) < 0) return
+    this.setData({ 'form.source_title': source })
   },
 
   chooseCover() {
+    wx.requirePrivacyAuthorize({
+      success: () => this._doChooseCover(),
+      fail: () => wx.showToast({ title: '需要授权后才能选择图片', icon: 'none' }),
+    })
+  },
+
+  _doChooseCover() {
     wx.chooseMedia({
       count: 1,
       mediaType: ['image'],
@@ -186,21 +166,10 @@ Page({
       return
     }
 
-    const ingredients = this.data.ingredients
-      .filter((item) => item.name && item.name.trim())
-      .map((item) => ({ name: item.name.trim(), amount: (item.amount || '').trim() || '适量' }))
-    const steps = this.data.steps || []
-
     this.setData({ saving: true })
     wx.showLoading({ title: '保存中' })
     try {
-      await api.saveDish(
-        Object.assign({}, form, {
-          ingredients,
-          steps,
-          source_title: PLATFORMS[this.data.platformIndex],
-        }),
-      )
+      await api.saveDish(Object.assign({}, form, this.data.legacyContent))
       wx.hideLoading()
       wx.showToast({ title: '已保存', icon: 'none' })
       setTimeout(() => wx.navigateBack(), 600)

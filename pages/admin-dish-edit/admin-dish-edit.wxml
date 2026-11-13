@@ -16,6 +16,20 @@
   </view>
 
   <view class="card">
+    <view class="section-title">灵感来源</view>
+    <view class="inspiration-options">
+      <view
+        wx:for="{{inspirationSources}}"
+        wx:key="*this"
+        class="inspiration-option {{form.source_title === item ? 'inspiration-option-on' : ''}}"
+        data-source="{{item}}"
+        bindtap="selectInspiration"
+      >{{item}}</view>
+    </view>
+    <view class="muted inspiration-tip">仅管理员可见，不会显示在用户点餐页面</view>
+  </view>
+
+  <view class="card">
     <view class="section-title">菜品图片</view>
     <view class="upload-row">
       <image wx:if="{{coverLocal}}" class="thumb" src="{{coverLocal}}" mode="aspectFill"></image>
@@ -25,27 +39,6 @@
         <view class="muted tip-text">从手机相册选一张，或者现拍一张</view>
       </view>
     </view>
-  </view>
-
-  <view class="card">
-    <view class="section-title">原材料</view>
-    <view wx:for="{{ingredients}}" wx:key="key" class="line">
-      <input class="input flex1" placeholder="材料名" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="onIngredient" />
-      <view class="del" bindtap="removeIngredient" data-index="{{index}}">✕</view>
-    </view>
-    <view class="btn-ghost small" bindtap="addIngredient">+ 加一种材料</view>
-  </view>
-
-  <view class="card">
-    <view class="section-title">教程链接</view>
-    <view class="field-row">
-      <text class="field-label">来源</text>
-      <picker mode="selector" range="{{platforms}}" value="{{platformIndex}}" bindchange="onPlatform">
-        <view class="picker">{{platforms[platformIndex]}} ›</view>
-      </picker>
-    </view>
-    <input class="input" placeholder="链接地址 https://…" value="{{form.source_url}}" data-field="source_url" bindinput="onInput" />
-    <view class="muted tip-text">填好的链接会在菜品详情页显示成「{{platforms[platformIndex]}}」按钮，家人点一下复制链接后在浏览器打开。</view>
   </view>
 
   <view class="btn save-btn {{saving ? 'btn-disabled' : ''}}" bindtap="save">保存</view>
