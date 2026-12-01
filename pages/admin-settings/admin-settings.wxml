@@ -7,4 +7,10 @@
     <input class="input" password placeholder="再输一次新口令" value="{{confirmPass}}" data-field="confirmPass" bindinput="onInput" />
     <view class="btn {{saving ? 'btn-disabled' : ''}}" bindtap="save">保存</view>
   </view>
+
+  <view class="card">
+    <view class="section-title">管理员微信通知</view>
+    <view class="muted tip-text">下单后会推一条「服务通知」到管理员微信。token 填在 utils/notify.js，并在公众平台把 www.pushplus.plus 加入 request 合法域名。</view>
+    <view class="btn {{testing ? 'btn-disabled' : ''}}" bindtap="testNotify">发送测试通知</view>
+  </view>
 </view>

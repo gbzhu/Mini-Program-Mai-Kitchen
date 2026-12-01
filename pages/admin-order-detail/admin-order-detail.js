@@ -1,5 +1,6 @@
 const app = getApp()
 const api = require('../../utils/api')
+const notify = require('../../utils/notify')
 
 Page({
   data: {
@@ -74,6 +75,16 @@ Page({
     try {
       const order = await api.updateOrderStatus(this.data.id, status)
       this.setData({ 'order.statusText': api.statusText(order.status), 'order.status': order.status })
+
+      // 接单 / 做好了：广播给家人微信群；失败不影响状态更新。
+      notify.notifyOrderStatus({
+        id: order.id,
+        ownerName: order.owner_name,
+        items: order.items,
+        note: order.note,
+        mealTime: order.meal_time,
+      }, status)
+
       wx.showToast({ title: '已更新', icon: 'none' })
     } catch (error) {
       wx.showToast({ title: error.message || '更新失败', icon: 'none' })

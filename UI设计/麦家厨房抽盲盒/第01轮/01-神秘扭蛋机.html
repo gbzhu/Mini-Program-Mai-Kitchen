@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01-神秘扭蛋机</title>
+<style>
+:root {
+  --bg: #fff8f0;
+  --accent: #f26a1e;
+  --accent-lt: #fff1e6;
+  --text-h: #1a0d08;
+  --text-body: #3c2416;
+  --text-muted: #9a8070;
+  --font: "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{width:390px;min-height:844px;background:var(--bg);font-family:var(--font);display:flex;flex-direction:column;overflow-x:hidden}
+
+/* 导航 */
+.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--text-h);border-bottom:1px solid #f0e8df;background:#fff}
+
+/* 扭蛋机主体 */
+.machine-wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 16px 16px}
+.machine-title{font-size:13px;color:var(--text-muted);margin-bottom:12px}
+
+.machine{position:relative;width:230px;height:230px}
+/* 外壳 SVG 背景 */
+.machine-body{width:230px;height:230px;position:relative}
+
+/* 机身装饰文字 */
+.machine-label{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#e8572a;letter-spacing:3px;white-space:nowrap}
+
+/* 漂浮球 */
+.balls{position:absolute;inset:40px 30px 60px;overflow:hidden;border-radius:50%}
+.ball{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.3);animation:float 3s ease-in-out infinite}
+.ball:nth-child(1){width:56px;height:56px;left:10px;top:12px;background:#f26a1e;animation-delay:0s}
+.ball:nth-child(2){width:48px;height:48px;right:8px;top:20px;background:#e8572a;animation-delay:.6s}
+.ball:nth-child(3){width:52px;height:52px;left:30px;bottom:10px;background:#ff9a40;animation-delay:1.1s}
+.ball:nth-child(4){width:44px;height:44px;right:14px;bottom:14px;background:#f5b800;animation-delay:.4s}
+.ball:nth-child(5){width:48px;height:48px;left:50%;top:50%;transform:translate(-50%,-60%);background:#e84393;animation-delay:.8s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* 出口管道 */
+.chute{width:36px;height:28px;background:linear-gradient(135deg,#c85820,#8a3010);border-radius:0 0 18px 18px;margin:0 auto 8px;position:relative}
+.chute::after{content:'▼';position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--accent)}
+
+/* 加菜区 */
+.add-section{width:100%;background:#fff;border-radius:16px;padding:14px 16px;margin-top:8px;box-shadow:0 4px 16px rgba(242,106,30,0.1)}
+.add-title{font-size:13px;font-weight:700;color:var(--text-h);margin-bottom:10px}
+.ball-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ball-chip{display:flex;align-items:center;gap:5px;background:var(--accent-lt);color:var(--accent);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip-rm{color:#ccc;font-size:14px;cursor:pointer}
+.add-row{display:flex;gap:8px}
+.add-input{flex:1;border:1.5px solid #f0e8df;border-radius:999px;padding:8px 14px;font-size:13px;color:var(--text-body);outline:none}
+.add-btn{background:var(--accent);color:#fff;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:700;white-space:nowrap}
+
+/* 大按钮 */
+.draw-btn{margin:16px 0 0;width:100%;background:linear-gradient(135deg,#ff9a5b,#e8572a);color:#fff;border-radius:16px;padding:18px 0;text-align:center;font-size:17px;font-weight:800;letter-spacing:2px;box-shadow:0 8px 24px rgba(242,106,30,0.35)}
+</style>
+</head>
+<body>
+
+<!-- 导航 -->
+<div class="nav">🎱 吃什么靠命</div>
+
+<!-- 扭蛋机 -->
+<div class="machine-wrap">
+  <div class="machine-title">盲盒里的菜 → 摇出来的就吃！</div>
+
+  <div class="machine">
+    <svg width="230" height="230" viewBox="0 0 230 230" fill="none">
+      <!-- 机身外框 -->
+      <ellipse cx="115" cy="105" rx="88" ry="90" fill="url(#gloss)" stroke="#d4601a" stroke-width="3"/>
+      <!-- 顶部螺丝装饰 -->
+      <circle cx="115" cy="22" r="8" fill="#c85820" stroke="#8a3010" stroke-width="2"/>
+      <!-- 玻璃高光 -->
+      <ellipse cx="85" cy="65" rx="22" ry="14" fill="rgba(255,255,255,0.28)" transform="rotate(-20,85,65)"/>
+      <!-- 底座 -->
+      <rect x="68" y="186" width="94" height="22" rx="11" fill="#c85820"/>
+      <rect x="84" y="204" width="62" height="14" rx="7" fill="#8a3010"/>
+      <!-- 出口 -->
+      <rect x="98" y="168" width="34" height="22" rx="6" fill="#8a3010"/>
+      <defs>
+        <radialGradient id="gloss" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#ffb870"/>
+          <stop offset="60%" stop-color="#f26a1e"/>
+          <stop offset="100%" stop-color="#8a3010"/>
+        </radialGradient>
+      </defs>
+    </svg>
+
+    <!-- 漂浮球 -->
+    <div class="balls">
+      <div class="ball">排骨</div>
+      <div class="ball">莴笋</div>
+      <div class="ball">鸡丁</div>
+      <div class="ball">卷馍</div>
+      <div class="ball">疙瘩汤</div>
+    </div>
+
+    <div class="machine-label">MYSTERY BOX</div>
+  </div>
+
+  <div class="chute"></div>
+
+  <!-- 加菜区 -->
+  <div class="add-section">
+    <div class="add-title">盲盒里的菜 · 5道</div>
+    <div class="ball-list">
+      <div class="ball-chip">红烧排骨<span class="chip-rm">×</span></div>
+      <div class="ball-chip">清炒莴笋<span class="chip-rm">×</span></div>
+      <div class="ball-chip">宫保鸡丁<span class="chip-rm">×</span></div>
+      <div class="ball-chip">阜阳卷馍<span class="chip-rm">×</span></div>
+      <div class="ball-chip">老碗会疙瘩汤<span class="chip-rm">×</span></div>
+    </div>
+    <div class="add-row">
+      <input class="add-input" placeholder="输入菜名…" value="">
+      <div class="add-btn">+ 加菜</div>
+    </div>
+  </div>
+
+  <div class="draw-btn">🎲 摇一摇，开始抽！</div>
+</div>
+
+</body>
+</html>

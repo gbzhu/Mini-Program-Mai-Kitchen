@@ -365,26 +365,6 @@ function coverOf(dish, urlMap) {
   return ''
 }
 
-async function signedUrl(path, ttl) {
-  if (!path) return ''
-  const { data, error } = await cloud.storage.createSignedUrl(path, ttl || 3600)
-  if (error || !data) return ''
-  return data.signedUrl
-}
-
-async function signedUrlMap(paths, ttl) {
-  const list = (paths || []).filter((item) => !!item)
-  if (!list.length) return {}
-  const { data, error } = await cloud.storage.createSignedUrls(list, ttl || 3600)
-  if (error || !data) return {}
-  const map = {}
-  data.forEach((item) => {
-    const url = item.signedUrl || item.signedURL
-    if (item.path && url) map[item.path] = url
-  })
-  return map
-}
-
 /* ------------------------------ 展示辅助 ------------------------------ */
 
 function statusText(status) {

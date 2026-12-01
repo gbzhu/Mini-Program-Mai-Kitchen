@@ -1,5 +1,6 @@
 const app = getApp()
 const api = require('../../utils/api')
+const notify = require('../../utils/notify')
 
 const MEALS = ['早餐', '午餐', '晚餐']
 const QUICK_NOTES = ['不要香菜', '不要葱', '少量葱', '来点垃圾肠']
@@ -201,6 +202,16 @@ Page({
         note: this.buildNote(),
         mealTime: this.mealTimeText(),
         ownerName: profile.nickName || (session.user && session.user.name) || '',
+      })
+
+      // 下单成功后推一条微信通知给管理员；失败不影响下单主流程。
+      notify.notifyNewOrder({
+        id: order.id,
+        ownerName: order.owner_name,
+        items,
+        note: order.note,
+        mealTime: order.meal_time,
+        createdAt: api.formatTime(order.created_at),
       })
 
       app.clearCart()

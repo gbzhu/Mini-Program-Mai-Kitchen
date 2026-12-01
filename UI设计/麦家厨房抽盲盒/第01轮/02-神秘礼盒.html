@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02-神秘礼盒</title>
+<style>
+:root {
+  --bg: #fff6ee;
+  --bg-card: #ffffff;
+  --accent: #e8572a;
+  --gold: #f5b800;
+  --accent-lt: #fff1e6;
+  --text-h: #1a0d08;
+  --text-muted: #9a8070;
+  --font: "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{width:390px;min-height:844px;background:var(--bg);font-family:var(--font);display:flex;flex-direction:column;overflow-x:hidden}
+
+/* 导航 */
+.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--text-h);background:var(--bg)}
+.nav-hint{font-size:11px;color:var(--text-muted);margin-left:8px;font-weight:400}
+
+/* 礼盒区 */
+.box-area{display:flex;flex-direction:column;align-items:center;padding:20px 20px 0}
+.box-tagline{font-size:13px;color:var(--text-muted);margin-bottom:16px}
+
+/* 礼盒 SVG */
+.box-svg-wrap{position:relative;width:200px;height:220px;animation:wobble 4s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(0deg)}20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
+
+/* 结果卡占位（抽中后显示） */
+.result-placeholder{width:200px;height:72px;background:linear-gradient(135deg,#fff1e6,#ffe4cc);border-radius:16px;border:2px dashed #f5b800;display:flex;align-items:center;justify-content:center;margin:12px 0;color:#ccc;font-size:13px}
+
+/* 菜品列表 */
+.dishes-section{width:100%;background:var(--bg-card);border-radius:20px 20px 0 0;padding:16px 16px 20px;flex:1}
+.ds-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ds-title{font-size:15px;font-weight:700;color:var(--text-h)}
+.ds-count{font-size:12px;color:var(--text-muted);background:var(--accent-lt);padding:3px 10px;border-radius:999px;color:var(--accent);font-weight:600}
+
+.dish-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #f5ece4}
+.dish-item:last-child{border-bottom:none}
+.dish-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-right:12px}
+.dish-name{flex:1;font-size:14px;color:var(--text-h);font-weight:600}
+.dish-rm{font-size:12px;color:#ccc;padding:4px 10px;border:1px solid #f0e8df;border-radius:999px}
+
+.add-row{display:flex;gap:8px;margin-top:12px}
+.add-input{flex:1;border:1.5px solid #f0e8df;border-radius:999px;padding:9px 14px;font-size:13px;outline:none;color:var(--text-h)}
+.add-from-menu{font-size:12px;color:var(--accent);border:1.5px solid var(--accent-lt);background:var(--accent-lt);border-radius:999px;padding:9px 14px;white-space:nowrap;font-weight:600}
+
+/* 底部大按钮 */
+.draw-wrap{padding:12px 20px 32px;background:var(--bg-card)}
+.draw-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--accent));color:#fff;border-radius:16px;padding:18px 0;text-align:center;font-size:17px;font-weight:800;letter-spacing:2px;box-shadow:0 8px 28px rgba(232,87,42,0.32)}
+.draw-sub{text-align:center;font-size:11px;color:var(--text-muted);margin-top:8px}
+</style>
+</head>
+<body>
+
+<!-- 导航 -->
+<div class="nav">🎁 今天吃什么<span class="nav-hint">靠命</span></div>
+
+<!-- 礼盒区 -->
+<div class="box-area">
+  <div class="box-tagline">摇一摇礼盒，命运帮你选 🎀</div>
+
+  <div class="box-svg-wrap">
+    <svg width="200" height="220" viewBox="0 0 200 220" fill="none">
+      <!-- 盒盖 -->
+      <rect x="20" y="52" width="160" height="40" rx="10" fill="#e8572a"/>
+      <!-- 盒盖高光 -->
+      <rect x="28" y="58" width="144" height="12" rx="6" fill="rgba(255,255,255,0.22)"/>
+      <!-- 丝带横 -->
+      <rect x="20" y="64" width="160" height="16" rx="4" fill="#f5b800"/>
+      <!-- 蝴蝶结 -->
+      <ellipse cx="100" cy="52" rx="22" ry="12" fill="#f5b800" transform="rotate(-15,100,52)"/>
+      <ellipse cx="100" cy="52" rx="22" ry="12" fill="#f5b800" transform="rotate(15,100,52)"/>
+      <circle cx="100" cy="52" r="9" fill="#e8572a"/>
+      <circle cx="100" cy="52" r="5" fill="#f5b800"/>
+      <!-- 盒身 -->
+      <rect x="20" y="88" width="160" height="112" rx="10" fill="#ff7a3a"/>
+      <!-- 盒身竖丝带 -->
+      <rect x="88" y="88" width="24" height="112" fill="#f5b800"/>
+      <!-- 盒身暗纹 -->
+      <rect x="28" y="96" width="140" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+      <!-- 盒底阴影 -->
+      <ellipse cx="100" cy="204" rx="72" ry="10" fill="rgba(232,87,42,0.18)"/>
+      <!-- 问号 -->
+      <text x="100" y="158" text-anchor="middle" font-size="40" font-weight="900" fill="rgba(255,255,255,0.4)" font-family="PingFang SC,sans-serif">?</text>
+    </svg>
+  </div>
+
+  <div class="result-placeholder">抽中结果会出现在这里 ✨</div>
+</div>
+
+<!-- 菜品列表 -->
+<div class="dishes-section">
+  <div class="ds-header">
+    <span class="ds-title">盲盒里有这些菜</span>
+    <span class="ds-count">5 道</span>
+  </div>
+
+  <div class="dish-item">
+    <div class="dish-dot"></div>
+    <span class="dish-name">红烧排骨</span>
+    <div class="dish-rm">删除</div>
+  </div>
+  <div class="dish-item">
+    <div class="dish-dot" style="background:#f5b800"></div>
+    <span class="dish-name">清炒莴笋</span>
+    <div class="dish-rm">删除</div>
+  </div>
+  <div class="dish-item">
+    <div class="dish-dot" style="background:#2e9e5b"></div>
+    <span class="dish-name">宫保鸡丁</span>
+    <div class="dish-rm">删除</div>
+  </div>
+  <div class="dish-item">
+    <div class="dish-dot" style="background:#6b8cff"></div>
+    <span class="dish-name">阜阳卷馍</span>
+    <div class="dish-rm">删除</div>
+  </div>
+  <div class="dish-item">
+    <div class="dish-dot" style="background:#e84393"></div>
+    <span class="dish-name">老碗会疙瘩汤</span>
+    <div class="dish-rm">删除</div>
+  </div>
+
+  <div class="add-row">
+    <input class="add-input" placeholder="输入菜名加入盲盒…">
+    <div class="add-from-menu">从菜单选 ＋</div>
+  </div>
+</div>
+
+<!-- 大按钮 -->
+<div class="draw-wrap">
+  <div class="draw-btn">🎁 摇一摇，开盒！</div>
+  <div class="draw-sub">随机从上面 5 道菜里抽一道</div>
+</div>
+
+</body>
+</html>

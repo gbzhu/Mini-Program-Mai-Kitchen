@@ -1,8 +1,8 @@
 const app = getApp()
 const api = require('../../utils/api')
 
-const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '快手菜', '其他', '主食', '饮品']
-const INSPIRATION_SOURCES = ['小红书', 'B站', '皮大厨私房菜']
+const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '快手菜', '其他', '主食', '饮品', '出去吃']
+const INSPIRATION_SOURCES = ['小红书', 'B站', '皮大厨私房菜', '品鉴官']
 
 function emptyForm() {
   return {

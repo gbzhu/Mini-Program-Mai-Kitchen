@@ -1,7 +1,7 @@
 const app = getApp()
 const api = require('../../utils/api')
 
-const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '快手菜', '其他', '主食', '饮品']
+const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '快手菜', '其他', '主食', '饮品', '出去吃']
 
 Page({
   data: {
@@ -9,6 +9,7 @@ Page({
     error: '',
     categories: CATEGORIES,
     catHasDish: CATEGORIES.map(() => false),
+    catCount: CATEGORIES.map(() => 0),
     sections: [], // [{ cat, catIndex, dishes }]
     activeCat: 0,
     scrollToId: '',
@@ -78,11 +79,12 @@ Page({
       }
     })
     const catHasDish = CATEGORIES.map((cat) => !!(grouped[cat] && grouped[cat].length))
-    return { sections, catHasDish }
+    const catCount = CATEGORIES.map((cat) => (grouped[cat] ? grouped[cat].length : 0))
+    return { sections, catHasDish, catCount }
   },
 
   syncCartState() {
-    const { sections, catHasDish } = this.buildSections()
+    const { sections, catHasDish, catCount } = this.buildSections()
     const urlMap = this.urlMap || {}
     const cartItems = app.globalData.cart.map((entry) => {
       const dish = entry.dish
@@ -97,6 +99,7 @@ Page({
       {
         sections,
         catHasDish,
+        catCount,
         cartCount: app.globalData.cart.length,
         cartItems,
       },

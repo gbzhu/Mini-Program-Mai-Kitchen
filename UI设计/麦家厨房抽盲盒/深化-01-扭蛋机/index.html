@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麦家厨房 · 吃什么靠命</title>
+<style>
+/* =========================================
+   RESET & BASE
+   ========================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#2a2535;
+  --machine-body:#89d0d8;
+  --machine-dark:#5aa8b0;
+  --machine-darker:#3a8090;
+  --gold:#f5c842;
+  --gold-dark:#c8980a;
+  --orange:#f26a1e;
+  --red-light:#e84040;
+  --text-dark:#2a1a0e;
+  --font:"PingFang SC","Microsoft YaHei",sans-serif;
+}
+html,body{width:100%;max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);font-family:var(--font);overflow-x:hidden;position:relative}
+
+/* =========================================
+   BACKGROUND — arcade room feel
+   ========================================= */
+.bg-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-circle{position:absolute;border-radius:50%;opacity:.08}
+.bg-circle:nth-child(1){width:200px;height:200px;background:#89d0d8;top:-60px;left:-60px}
+.bg-circle:nth-child(2){width:160px;height:160px;background:#f5c842;bottom:100px;right:-50px}
+.bg-circle:nth-child(3){width:120px;height:120px;background:#f26a1e;top:300px;left:-40px}
+
+/* =========================================
+   LAYOUT
+   ========================================= */
+.page{position:relative;z-index:1;display:flex;flex-direction:column;align-items:stretch;padding:0 0 32px}
+.header{padding:0 20px}
+.shake-label{padding:0 20px}
+
+/* =========================================
+   HEADER
+   ========================================= */
+.header{width:100%;height:44px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:4px}
+.header-title{font-size:17px;font-weight:700;color:#fff;letter-spacing:1px}
+.header-emoji{font-size:20px;margin-right:8px}
+
+/* =========================================
+   MACHINE WRAPPER
+   ========================================= */
+/* 警报灯闪烁 — 通过 SVG animate 控制，不需要 CSS */
+.alarm{display:none} /* 用SVG内联代替，隐藏原来的DOM结构 */
+
+.machine-outer{position:relative;width:calc(100% - 40px);margin:0 auto}
+.machine-svg{width:100%;display:block;overflow:visible}
+
+/* =========================================
+   BALLS INSIDE MACHINE — 用 JS 动态计算，不写死像素
+   ========================================= */
+.balls-layer{
+  position:absolute;
+  overflow:hidden;
+  pointer-events:none;
+}
+.gumball{
+  position:absolute;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:rgba(255,255,255,0.95);
+  text-shadow:0 1px 2px rgba(0,0,0,0.4);
+  animation:bob 2.4s ease-in-out infinite;
+  box-shadow:inset -4px -4px 8px rgba(0,0,0,0.25),inset 2px 2px 5px rgba(255,255,255,0.3);
+}
+.gumball::before{
+  content:'';position:absolute;top:12%;left:18%;
+  width:28%;height:22%;border-radius:50%;
+  background:rgba(255,255,255,0.5);pointer-events:none;
+}
+@keyframes bob{
+  0%,100%{transform:translateY(0)}
+  40%{transform:translateY(-6px)}
+}
+
+/* =========================================
+   SHAKE ANIMATION (machine shaking)
+   ========================================= */
+.machine-outer.shaking{animation:shake .5s ease-in-out}
+@keyframes shake{
+  0%,100%{transform:rotate(0deg)}
+  10%{transform:rotate(-4deg) translateX(-4px)}
+  20%{transform:rotate(4deg) translateX(4px)}
+  30%{transform:rotate(-3deg) translateX(-3px)}
+  40%{transform:rotate(3deg) translateX(3px)}
+  50%{transform:rotate(-2deg) translateX(-2px)}
+  60%{transform:rotate(2deg) translateX(2px)}
+  80%{transform:rotate(-1deg)}
+}
+
+/* =========================================
+   RESULT POP-UP (ball flying out)
+   ========================================= */
+.result-bubble{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;animation:popUp .6s cubic-bezier(.2,.8,.2,1) forwards;z-index:20}
+@keyframes popUp{from{opacity:0;transform:translateX(-50%) scale(.3) translateY(40px)}to{opacity:1;transform:translateX(-50%) scale(1) translateY(0)}}
+.result-ball{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.3);position:relative;box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.result-ball::after{content:'';position:absolute;top:15%;left:20%;width:28%;height:22%;border-radius:50%;background:rgba(255,255,255,0.4)}
+.oh-sticker{position:absolute;top:-10px;right:-14px;background:var(--orange);color:#fff;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;transform:rotate(12deg);border:2px solid #fff}
+.win-sticker{position:absolute;bottom:-8px;left:-14px;background:var(--gold);color:var(--text-dark);font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;transform:rotate(-10deg);border:2px solid #fff}
+
+/* =========================================
+   STATUS LABEL above machine
+   ========================================= */
+.shake-label{text-align:center;font-size:14px;font-weight:700;color:var(--gold);letter-spacing:3px;margin-bottom:4px;min-height:22px;text-transform:uppercase;font-family:"PingFang SC",sans-serif}
+
+/* 机器外层顶部要有足够空间给警报灯 */
+.machine-outer{position:relative;width:280px;margin:0 auto;padding-top:30px}
+
+/* =========================================
+   RESULT OVERLAY (full-screen modal after draw)
+   ========================================= */
+.result-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.72);align-items:center;justify-content:center;padding:20px}
+.result-overlay.show{display:flex;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* 结果浮层内容：大球 + 卡片垂直排列 */
+.result-inner{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;max-width:300px}
+
+/* 结果大球（浮在卡片上方，底部嵌入卡片） */
+.result-ball-wrap{position:relative;z-index:2;margin-bottom:-44px}
+.result-big-ball{
+  width:90px;height:90px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,0.4);
+  box-shadow:0 12px 32px rgba(0,0,0,0.4),inset -5px -5px 10px rgba(0,0,0,0.25),inset 3px 3px 8px rgba(255,255,255,0.3);
+  animation:ballPop .5s cubic-bezier(.2,.8,.2,1) forwards;
+  position:relative;
+}
+.result-big-ball::before{
+  content:'';position:absolute;top:12%;left:18%;
+  width:28%;height:22%;border-radius:50%;
+  background:rgba(255,255,255,0.55);
+}
+@keyframes ballPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+
+.result-card{width:100%;max-width:300px;background:#fff;border-radius:28px;padding:28px 24px 20px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.45);animation:cardIn .5s cubic-bezier(.2,.8,.2,1) forwards;position:relative}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.rc-emoji{display:none}
+.rc-label{font-size:14px;color:#9a8070;margin-bottom:4px}
+.rc-name{font-size:28px;font-weight:800;color:var(--text-dark);margin-bottom:20px;line-height:1.2}
+.rc-actions{display:flex;gap:10px}
+.rc-retry{flex:1;background:#f0ece8;color:#3c2416;border-radius:14px;padding:14px 0;font-size:15px;font-weight:700;cursor:pointer}
+.rc-ok{flex:1;background:linear-gradient(135deg,var(--gold),var(--orange));color:#fff;border-radius:14px;padding:14px 0;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(242,106,30,0.4)}
+
+/* =========================================
+   DISH LIST SECTION
+   ========================================= */
+.dishes-section{width:calc(100% - 40px);margin:12px auto 0;background:rgba(255,255,255,0.08);border-radius:16px;padding:14px 14px 10px;backdrop-filter:blur(4px)}
+.ds-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ds-title{font-size:14px;font-weight:700;color:#fff}
+.ds-count{font-size:12px;color:var(--gold);font-weight:700}
+.ds-list{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;min-height:30px}
+.ds-chip{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.12);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,0.2)}
+.ds-chip-rm{color:rgba(255,255,255,0.4);font-size:14px;cursor:pointer;padding:0 2px;line-height:1}
+.ds-chip-rm:hover{color:#f26a1e}
+.ds-add{display:flex;gap:8px}
+.ds-input{flex:1;background:rgba(0,0,0,0.3);border:1.5px solid rgba(255,255,255,0.15);border-radius:999px;padding:9px 14px;font-size:13px;color:#fff;outline:none}
+.ds-input::placeholder{color:rgba(255,255,255,0.35)}
+.ds-add-btn{background:var(--gold);color:var(--text-dark);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.ds-menu-btn{background:rgba(255,255,255,0.12);color:#fff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;border:1px solid rgba(255,255,255,0.2)}
+
+/* =========================================
+   MAIN DRAW BUTTON
+   ========================================= */
+.draw-btn{width:calc(100% - 40px);margin:12px auto 0;display:block;background:linear-gradient(135deg,#f5c842,#f26a1e);color:#fff;border-radius:16px;padding:18px 0;text-align:center;font-size:17px;font-weight:800;letter-spacing:3px;box-shadow:0 8px 28px rgba(242,106,30,0.4);cursor:pointer;transition:transform .1s,box-shadow .1s;user-select:none;position:relative;overflow:hidden}
+.draw-btn:active{transform:scale(.96);box-shadow:0 4px 12px rgba(242,106,30,0.3)}
+.draw-btn-disabled{background:linear-gradient(135deg,#888,#555);box-shadow:none;cursor:default}
+
+/* =========================================
+   MENU PICKER MODAL
+   ========================================= */
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.modal-mask.show{display:flex}
+.modal-sheet{width:100%;max-width:390px;background:#fff;border-radius:24px 24px 0 0;padding:16px 0 32px;animation:sheetUp .3s ease-out}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:0 20px 12px;border-bottom:1px solid #f0e8df}
+.modal-title{font-size:16px;font-weight:700;color:#1a0d08}
+.modal-close{font-size:24px;color:#ccc;cursor:pointer;padding:4px 8px}
+.menu-grid{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px;max-height:260px;overflow-y:auto}
+.menu-item{background:#fff1e6;color:#f26a1e;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid transparent;transition:border-color .15s,background .15s}
+.menu-item:hover,.menu-item.in-box{background:#f26a1e;color:#fff;border-color:#f26a1e}
+.menu-item.in-box{opacity:.6}
+
+/* =========================================
+   FIREWORKS CANVAS
+   ========================================= */
+#fw-canvas{position:fixed;inset:0;pointer-events:none;z-index:200;display:none}
+
+/* =========================================
+   SCATTERED BALLS (decorative)
+   ========================================= */
+.scatter{position:fixed;pointer-events:none;z-index:0;border-radius:50%;opacity:.18}
+</style>
+</head>
+<body>
+
+<div class="bg-deco">
+  <div class="bg-circle"></div>
+  <div class="bg-circle"></div>
+  <div class="bg-circle"></div>
+</div>
+
+<canvas id="fw-canvas"></canvas>
+
+<!-- 散落装饰球 -->
+<div class="scatter" style="width:40px;height:40px;background:#89d0d8;top:20px;left:10px;animation:bob 3.1s ease-in-out infinite"></div>
+<div class="scatter" style="width:28px;height:28px;background:#f5c842;top:80px;right:12px;animation:bob 2.6s ease-in-out infinite .4s"></div>
+<div class="scatter" style="width:34px;height:34px;background:#a08fdd;bottom:200px;left:8px;animation:bob 3.4s ease-in-out infinite .8s"></div>
+
+<div class="page">
+  <!-- 导航 -->
+  <div class="header">
+    <span class="header-emoji">🎰</span>
+    <span class="header-title">吃什么靠命</span>
+  </div>
+
+  <!-- SHAKE SHAKE 标签 -->
+  <div class="shake-label" id="shakeLabel">SHAKE. SHAKE.</div>
+
+  <!-- 扭蛋机（警报灯、把手全部在SVG内，无额外DOM） -->
+  <div class="machine-outer" id="machineOuter">
+    <!-- SVG 机器主体（onclick 移除，只有把手区域和按钮可点击） -->
+    <svg id="machineSvg" class="machine-svg" viewBox="0 0 320 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bodyGrad" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#a8e4ec"/>
+          <stop offset="100%" stop-color="#5aa8b0"/>
+        </radialGradient>
+        <radialGradient id="glassGrad" cx="30%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#d8f6fa"/>
+          <stop offset="100%" stop-color="#9ad8e4"/>
+        </radialGradient>
+        <radialGradient id="leverGrad" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#ffe87a"/>
+          <stop offset="100%" stop-color="#b87c00"/>
+        </radialGradient>
+      </defs>
+
+      <!-- 警报灯 -->
+      <rect x="156" y="8" width="8" height="22" rx="4" fill="#888"/>
+      <rect x="145" y="2" width="30" height="22" rx="6" fill="#e84040">
+        <animate attributeName="opacity" values="1;0.3;1" dur="1.2s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="149" y="5" width="12" height="6" rx="3" fill="rgba(255,255,255,0.4)"/>
+
+      <!-- 机身背板 -->
+      <rect x="10" y="28" width="300" height="274" rx="24" fill="#4a9098"/>
+      <!-- 机身正面 -->
+      <rect x="18" y="30" width="284" height="268" rx="20" fill="url(#bodyGrad)"/>
+
+      <!-- 顶部招牌 -->
+      <rect x="30" y="38" width="260" height="42" rx="10" fill="#fff9d0" stroke="#c8a800" stroke-width="2"/>
+      <text x="160" y="65" text-anchor="middle" font-size="14" font-weight="900" fill="#8a6a00" font-family="PingFang SC,Arial,sans-serif" letter-spacing="2">SHAKE SHAKE</text>
+      <circle cx="46" cy="59" r="4" fill="#5aa8b0" stroke="#3a8090" stroke-width="1.5"/>
+      <circle cx="274" cy="59" r="4" fill="#5aa8b0" stroke="#3a8090" stroke-width="1.5"/>
+
+      <!-- 玻璃窗口: x=30 y=86 w=200 h=130 -->
+      <rect x="30" y="86" width="200" height="130" rx="14" fill="url(#glassGrad)" stroke="#5aa8b0" stroke-width="2.5"/>
+      <ellipse cx="62" cy="102" rx="34" ry="12" fill="rgba(255,255,255,0.35)" transform="rotate(-10,62,102)"/>
+
+      <!-- 机身中部装饰 -->
+      <rect x="18" y="224" width="284" height="4" rx="2" fill="rgba(0,0,0,0.1)"/>
+
+      <!-- 左眼 -->
+      <ellipse cx="108" cy="248" rx="26" ry="24" fill="white" stroke="#5aa8b0" stroke-width="2.5"/>
+      <circle cx="108" cy="248" r="14" fill="#c8e8f0"/>
+      <circle cx="108" cy="248" r="9" fill="#5050b0"/>
+      <circle cx="111" cy="245" r="3.5" fill="white"/>
+      <!-- 右眼 -->
+      <ellipse cx="212" cy="248" rx="26" ry="24" fill="white" stroke="#5aa8b0" stroke-width="2.5"/>
+      <circle cx="212" cy="248" r="14" fill="#c8e8f0"/>
+      <circle cx="212" cy="248" r="9" fill="#5050b0"/>
+      <circle cx="215" cy="245" r="3.5" fill="white"/>
+
+      <!-- 嘴巴 -->
+      <path d="M94 274 L107 264 L120 274 L133 264 L146 274 L159 264 L172 274 L185 264 L198 274 L211 264 L224 274"
+        stroke="#3a8090" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- 把手（L型，贴右侧内壁，完全在机身内） -->
+      <!-- 横梁：从玻璃窗右边 x=230 向右延到机身右内壁 x=292 -->
+      <rect x="230" y="186" width="62" height="10" rx="5" fill="#c8980a"/>
+      <!-- 竖杆：从横梁右端 x=286 往上 -->
+      <rect x="286" y="128" width="10" height="70" rx="5" fill="url(#leverGrad)"/>
+      <!-- 把手球 -->
+      <circle id="leverBall" cx="291" cy="122" r="16" fill="url(#leverGrad)" stroke="#c8980a" stroke-width="2.5"
+        onclick="startDraw()" style="cursor:pointer"/>
+      <circle cx="285" cy="116" r="5" fill="rgba(255,255,255,0.45)" pointer-events="none"/>
+
+      <!-- 出球口 -->
+      <rect x="120" y="286" width="80" height="24" rx="10" fill="#f5c842" stroke="#c8a800" stroke-width="2"/>
+      <rect x="130" y="290" width="60" height="16" rx="6" fill="#c8a800"/>
+      <circle cx="148" cy="298" r="5" fill="#8a6a00"/>
+      <circle cx="168" cy="298" r="5" fill="#8a6a00"/>
+
+      <!-- 底座 -->
+      <rect x="18" y="308" width="284" height="18" rx="9" fill="#5aa8b0"/>
+      <rect x="40" y="322" width="240" height="8" rx="4" fill="#3a8090"/>
+
+      <!-- 贴纸 -->
+      <ellipse cx="258" cy="276" rx="22" ry="14" fill="#f26a1e" transform="rotate(-10,258,276)"/>
+      <text x="258" y="280" text-anchor="middle" font-size="10" font-weight="800" fill="white" font-family="PingFang SC,sans-serif" transform="rotate(-10,258,276)">OH!</text>
+      <ellipse cx="62" cy="278" rx="22" ry="14" fill="#f5c842" transform="rotate(10,62,278)"/>
+      <text x="62" y="283" text-anchor="middle" font-size="10" font-weight="900" fill="#8a6a00" font-family="PingFang SC,sans-serif" transform="rotate(10,62,278)">WIN!</text>
+    </svg>
+
+    <!-- 球层（覆盖在SVG玻璃区域上） -->
+    <div class="balls-layer" id="ballsLayer"></div>
+  </div>
+
+  <!-- 结果浮层（全屏居中，覆盖一切） -->
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result-card" id="resultCard">
+      <div class="rc-label">今天吃这个！</div>
+      <div class="rc-name" id="rcName">红烧排骨</div>
+      <div class="rc-actions">
+        <div class="rc-retry" onclick="retryDraw()">🔄 再抽一次</div>
+        <div class="rc-ok" onclick="acceptResult()">✅ 就吃这个！</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 抽签按钮 -->
+  <div class="draw-btn" id="drawBtn" onclick="startDraw()">🎲 摇一摇，开始抽！</div>
+
+  <!-- 菜品管理 -->
+  <div class="dishes-section">
+    <div class="ds-head">
+      <span class="ds-title">🎱 盲盒里的菜</span>
+      <span class="ds-count" id="countLabel">0 道</span>
+    </div>
+    <div class="ds-list" id="chipList"></div>
+    <div class="ds-add">
+      <input class="ds-input" id="dishInput" placeholder="自己输入菜名…" maxlength="10">
+      <div class="ds-menu-btn" onclick="openMenu()">从菜单选</div>
+      <div class="ds-add-btn" onclick="addCustomDish()">加 ＋</div>
+    </div>
+  </div>
+</div>
+
+<!-- 菜单选择弹层 -->
+<div class="modal-mask" id="menuModal" onclick="closeMenuIfMask(event)">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <span class="modal-title">从菜单选菜加入盲盒</span>
+      <span class="modal-close" onclick="closeMenu()">×</span>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+</div>
+
+<script>
+// =========================================
+// DATA
+// =========================================
+const MENU_DISHES = [
+  '红烧排骨','农家一碗香','干锅肥肠','葱油手撕鸡','猪脚烧鸡爪',
+  '清炒莴笋','西红柿炒鸡蛋','宫保鸡丁','辣椒小炒肉','酸辣土豆丝',
+  '老碗会疙瘩汤','竹荪排骨汤','黑松露炒饭','豆角焖面','阜阳卷馍',
+  '三林肉夹馍','喜鼎·海胆水饺','荆九爷爆炒桥头三嫩','三木川菜','金光小区鸡蛋饼'
+]
+
+const BALL_COLORS = [
+  ['#f26a1e','#c8500a'],['#89d0d8','#4a9aa8'],['#f5c842','#c8980a'],
+  ['#a08fdd','#6050aa'],['#e84393','#b01060'],['#50c878','#2a8a4a'],
+  ['#f08060','#c05030'],['#60b0f8','#2878c8']
+]
+
+let boxDishes = ['红烧排骨','清炒莴笋','宫保鸡丁','阜阳卷馍','老碗会疙瘩汤']
+let isDrawing = false
+let lastResult = ''
+
+// =========================================
+// INIT
+// =========================================
+function init() {
+  renderChips()
+  renderBalls()
+  renderMenuGrid()
+}
+
+// =========================================
+// RENDER CHIPS
+// =========================================
+function renderChips() {
+  const list = document.getElementById('chipList')
+  const countEl = document.getElementById('countLabel')
+  list.innerHTML = ''
+  countEl.textContent = boxDishes.length + ' 道'
+  boxDishes.forEach((name, i) => {
+    const c = BALL_COLORS[i % BALL_COLORS.length]
+    const chip = document.createElement('div')
+    chip.className = 'ds-chip'
+    chip.style.borderColor = c[0] + '55'
+    chip.style.background = c[0] + '25'
+    chip.innerHTML = `<span>${name}</span><span class="ds-chip-rm" onclick="removeDish(${i})">×</span>`
+    list.appendChild(chip)
+  })
+}
+
+// =========================================
+// RENDER BALLS IN MACHINE
+// =========================================
+function positionBallsLayer() {
+  // viewBox="0 0 320 360", 玻璃窗 x=30 y=86 w=200 h=130
+  // SVG 按宽度缩放，scale = displayW / 320
+  const outer = document.getElementById('machineOuter')
+  const layer = document.getElementById('ballsLayer')
+  const displayW = outer.clientWidth
+  const scale = displayW / 320
+  layer.style.left   = (30  * scale) + 'px'
+  layer.style.top    = (86  * scale) + 'px'
+  layer.style.width  = (200 * scale) + 'px'
+  layer.style.height = (130 * scale) + 'px'
+}
+
+function renderBalls() {
+  const layer = document.getElementById('ballsLayer')
+  layer.innerHTML = ''
+  positionBallsLayer()
+  const lw = parseFloat(layer.style.width)  || 234
+  const lh = parseFloat(layer.style.height) || 129
+  const ballSize = Math.min(42, Math.floor((lw - 4) / 3))
+  const gapX = (lw - 3 * ballSize) / 4
+  const gapY = (lh - 2 * ballSize) / 3
+  const positions = [
+    [gapX,            gapY],
+    [gapX*2+ballSize, gapY],
+    [gapX*3+ballSize*2, gapY],
+    [gapX,            gapY*2+ballSize],
+    [gapX*2+ballSize, gapY*2+ballSize],
+    [gapX*3+ballSize*2, gapY*2+ballSize],
+  ]
+  const count = Math.min(boxDishes.length, positions.length)
+  for (let i = 0; i < count; i++) {
+    const name = boxDishes[i]
+    const c = BALL_COLORS[i % BALL_COLORS.length]
+    const [lx, ly] = positions[i]
+    const ball = document.createElement('div')
+    ball.className = 'gumball'
+    ball.style.cssText = `
+      left:${lx}px;top:${ly}px;
+      width:${ballSize}px;height:${ballSize}px;
+      font-size:${Math.max(8, Math.round(ballSize*0.26))}px;
+      background:radial-gradient(circle at 35% 32%, ${c[0]}ee, ${c[1]});
+      animation-delay:${i*0.35}s;
+    `
+    ball.textContent = name.slice(0, 2)
+    layer.appendChild(ball)
+  }
+}
+
+window.addEventListener('resize', () => { positionBallsLayer(); renderBalls() })
+
+// =========================================
+// ADD / REMOVE DISH
+// =========================================
+function addCustomDish() {
+  const input = document.getElementById('dishInput')
+  const name = input.value.trim()
+  if (!name) return
+  if (boxDishes.includes(name)) { input.value = ''; return }
+  if (boxDishes.length >= 12) { alert('最多放12道菜哦'); return }
+  boxDishes.push(name)
+  input.value = ''
+  renderChips()
+  renderBalls()
+  renderMenuGrid()
+}
+
+function removeDish(i) {
+  boxDishes.splice(i, 1)
+  renderChips()
+  renderBalls()
+  renderMenuGrid()
+}
+
+document.getElementById('dishInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addCustomDish()
+})
+
+// =========================================
+// MENU MODAL
+// =========================================
+function renderMenuGrid() {
+  const grid = document.getElementById('menuGrid')
+  grid.innerHTML = ''
+  MENU_DISHES.forEach(name => {
+    const btn = document.createElement('div')
+    btn.className = 'menu-item' + (boxDishes.includes(name) ? ' in-box' : '')
+    btn.textContent = name
+    btn.onclick = () => {
+      if (boxDishes.includes(name)) return
+      if (boxDishes.length >= 12) { alert('最多放12道菜哦'); return }
+      boxDishes.push(name)
+      renderChips(); renderBalls(); renderMenuGrid()
+    }
+    grid.appendChild(btn)
+  })
+}
+
+function openMenu() {
+  document.getElementById('menuModal').classList.add('show')
+}
+function closeMenu() {
+  document.getElementById('menuModal').classList.remove('show')
+}
+function closeMenuIfMask(e) {
+  if (e.target === document.getElementById('menuModal')) closeMenu()
+}
+
+// =========================================
+// DRAW
+// =========================================
+function startDraw() {
+  if (isDrawing) return
+  if (boxDishes.length === 0) {
+    document.getElementById('shakeLabel').textContent = '先加点菜进来！'
+    return
+  }
+  isDrawing = true
+  document.getElementById('drawBtn').classList.add('draw-btn-disabled')
+  document.getElementById('resultOverlay').classList.remove('show')
+  document.getElementById('resultBubble').style.display = 'none'
+
+  // 机器摇晃
+  const outer = document.getElementById('machineOuter')
+  outer.classList.add('shaking')
+
+  // 标签变化
+  const labels = ['SHAKE. SHAKE.','摇啊摇…','快出来！','我！要！吃！']
+  let li = 0
+  const lTimer = setInterval(() => {
+    document.getElementById('shakeLabel').textContent = labels[li % labels.length]
+    li++
+  }, 300)
+
+  // 抽结果
+  setTimeout(() => {
+    clearInterval(lTimer)
+    outer.classList.remove('shaking')
+
+    const result = boxDishes[Math.floor(Math.random() * boxDishes.length)]
+    lastResult = result
+    showResult(result)
+  }, 1800)
+}
+
+function showResult(name) {
+  document.getElementById('shakeLabel').textContent = '🎉 中了！'
+
+  // 直接弹出结果卡
+  setTimeout(() => {
+    document.getElementById('rcName').textContent = name
+    const overlay = document.getElementById('resultOverlay')
+    const card = document.getElementById('resultCard')
+    card.style.animation = 'none'; card.offsetHeight; card.style.animation = ''
+    overlay.classList.add('show')
+
+    launchFireworks()
+    isDrawing = false
+    document.getElementById('drawBtn').classList.remove('draw-btn-disabled')
+  }, 400)
+}
+
+function retryDraw() {
+  document.getElementById('resultOverlay').classList.remove('show')
+  document.getElementById('resultBubble').style.display = 'none'
+  document.getElementById('shakeLabel').textContent = 'SHAKE. SHAKE.'
+  startDraw()
+}
+
+function acceptResult() {
+  document.getElementById('resultOverlay').classList.remove('show')
+  document.getElementById('resultBubble').style.display = 'none'
+  document.getElementById('shakeLabel').textContent = '今天就吃：' + lastResult + ' 🎊'
+}
+
+// =========================================
+// FIREWORKS
+// =========================================
+function launchFireworks() {
+  const canvas = document.getElementById('fw-canvas')
+  canvas.style.display = 'block'
+  canvas.width = window.innerWidth
+  canvas.height = window.innerHeight
+  const ctx = canvas.getContext('2d')
+
+  const particles = []
+  const COLORS = ['#f5c842','#f26a1e','#89d0d8','#e84393','#a08fdd','#50c878','#ff4444']
+
+  function createBurst(x, y) {
+    for (let i = 0; i < 60; i++) {
+      const angle = (Math.PI * 2 * i) / 60
+      const speed = 2 + Math.random() * 5
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        size: 3 + Math.random() * 4,
+        decay: 0.015 + Math.random() * 0.01
+      })
+    }
+  }
+
+  // 多个爆炸点
+  createBurst(canvas.width * 0.25, canvas.height * 0.3)
+  createBurst(canvas.width * 0.75, canvas.height * 0.25)
+  createBurst(canvas.width * 0.5, canvas.height * 0.45)
+
+  let frame = 0
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    for (let p of particles) {
+      p.x += p.vx
+      p.y += p.vy + 0.1
+      p.vx *= 0.97
+      p.vy *= 0.97
+      p.alpha -= p.decay
+      if (p.alpha <= 0) continue
+      ctx.globalAlpha = p.alpha
+      ctx.fillStyle = p.color
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+    frame++
+    // 60帧后再爆一波
+    if (frame === 50) {
+      createBurst(canvas.width * 0.3, canvas.height * 0.5)
+      createBurst(canvas.width * 0.7, canvas.height * 0.35)
+    }
+    if (frame === 110) {
+      createBurst(canvas.width * 0.5, canvas.height * 0.2)
+      createBurst(canvas.width * 0.15, canvas.height * 0.6)
+      createBurst(canvas.width * 0.85, canvas.height * 0.55)
+    }
+    if (frame < 320) {
+      requestAnimationFrame(animate)
+    } else {
+      canvas.style.display = 'none'
+    }
+  }
+  animate()
+}
+
+// =========================================
+// START
+// =========================================
+init()
+</script>
+</body>
+</html>

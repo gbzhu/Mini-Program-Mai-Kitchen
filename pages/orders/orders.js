@@ -1,5 +1,6 @@
 const app = getApp()
 const api = require('../../utils/api')
+const notify = require('../../utils/notify')
 
 Page({
   data: {
@@ -54,7 +55,18 @@ Page({
   async cancelOrder(event) {
     const id = Number(event.currentTarget.dataset.id)
     try {
-      await api.updateOrderStatus(id, 'cancelled')
+      const order = await api.updateOrderStatus(id, 'cancelled')
+
+      // 取消成功后同步推一条微信通知给管理员；失败不影响取消主流程。
+      notify.notifyCancelOrder({
+        id: order.id,
+        ownerName: order.owner_name,
+        items: order.items,
+        note: order.note,
+        mealTime: order.meal_time,
+        cancelledAt: api.formatTime(order.updated_at),
+      })
+
       wx.showToast({ title: '已取消', icon: 'none' })
       this.load()
     } catch (error) {

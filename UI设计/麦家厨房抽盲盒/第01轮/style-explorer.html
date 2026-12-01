@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风格对比</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='11' height='20' rx='2' fill='%23303a34'/%3E%3Crect x='18' y='6' width='11' height='20' rx='2' fill='none' stroke='%23303a34' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+/* 外壳只负责比较和挑选：中性灰、系统字体，不带风格倾向，免得影响用户对候选的判断 */
+:root{--bg:#f4f4f1;--panel:#ffffff;--line:#d9dad4;--text:#23282a;--soft:#5d6462;--accent:#23282a;--hl:#fff1b8;
+ --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .meta{color:var(--soft);font-size:13px;flex:1 1 280px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:6px 12px;min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+main{padding:20px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--card,340px)),1fr));align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card.picked{outline:3px solid var(--accent);outline-offset:-1px}
+.stage{position:relative;overflow:hidden;background:#e9e9e4;cursor:zoom-in}
+.stage iframe,.stage img.shot{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff;pointer-events:none}
+.stage img.shot{object-fit:cover;object-position:top left}
+.info{padding:12px 14px 14px;display:grid;gap:6px}
+.info h2{margin:0;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.num{font-family:var(--mono);color:var(--soft);font-weight:400}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--soft)}
+.concept{margin:0}
+.type{margin:0;color:var(--soft);font-size:13px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw span{display:inline-flex;align-items:center;gap:4px;font:12px var(--mono);color:var(--soft)}
+.sw i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.15);display:inline-block}
+.traits{margin:0;padding-left:18px;color:var(--soft);font-size:13px}
+.acts{display:flex;gap:8px;margin-top:4px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 单张模式：按实际尺寸或适应窗口看，判断字号细节必须用实际尺寸 */
+.single{display:none}
+body.mode-single .grid{display:none}
+body.mode-single .single{display:block}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.tabs .btn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.viewer{overflow:auto;background:#e9e9e4;border:1px solid var(--line);border-radius:10px;padding:16px;max-height:calc(100vh - 230px)}
+.viewer .frame{position:relative;margin:0 auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.viewer iframe,.viewer img{border:0;display:block;transform-origin:0 0;background:#fff}
+.viewer.fit iframe,.viewer.fit img{position:absolute;left:0;top:0}
+.hint{color:var(--soft);font-size:13px;margin:8px 0 0}
+.pick{position:sticky;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);padding:12px 20px;display:none;gap:10px;flex-wrap:wrap;align-items:center}
+.pick.on{display:flex}
+.pick strong{font-weight:600}
+.pick textarea{flex:1 1 320px;min-height:40px;max-height:120px;resize:vertical;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.pick output{flex-basis:100%;font-size:13px;color:var(--soft);user-select:all;background:var(--hl);padding:4px 8px;border-radius:4px;display:none}
+.pick output.on{display:block}
+.dev{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;z-index:2}
+.dev .bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:600 15px var(--sans);color:#111}
+.dev .bar span{background:rgba(255,255,255,.72);border-radius:10px;padding:0 6px;line-height:20px}
+.dev .cap{position:absolute;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.15);display:flex;align-items:center;justify-content:space-around;padding:0 8px;box-sizing:border-box}
+.dev .home{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#111;opacity:.7}
+.rec{background:#e9c46a;border-color:#e9c46a;color:#222}
+.empty{padding:40px;text-align:center;color:var(--soft)}
+@media (max-width:600px){header,main,.pick{padding-left:16px;padding-right:16px}}
+</style></head>
+<body class="mode-grid">
+<header>
+  <h1 id="title">风格对比</h1>
+  <div class="meta" id="meta"></div>
+  <div class="seg" role="group" aria-label="查看方式">
+    <button type="button" data-mode="grid" aria-pressed="true">并排</button>
+    <button type="button" data-mode="single" aria-pressed="false">单张</button>
+  </div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <section class="single" id="single">
+    <div class="tabs" id="tabs"></div>
+    <div class="viewer fit" id="viewer"></div>
+    <p class="hint" id="vhint">← → 切换候选。判断字号和细节请切到“实际尺寸 100%”。</p>
+  </section>
+</main>
+<div class="pick" id="pick">
+  <strong id="pickName"></strong>
+  <textarea id="note" placeholder="喜欢哪里、不喜欢哪里（可不填），例如：喜欢配色，标题想再大一点"></textarea>
+  <button type="button" class="btn primary" id="copy">复制给助手</button>
+  <output id="out"></output>
+</div>
+<script>
+const DATA = {"title":"麦家厨房抽盲盒","round":"01","brief":"选不了菜？靠命：抽一个菜名，就吃这道","platform":"wechat","recommend":"02","candidates":[{"id":"01","kind":"html","viewport":{"w":390,"h":844},"interactive":false,"html":"\u003c!DOCTYPE html>\n\u003chtml lang=\"zh-Hans\">\n\u003chead>\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; script-src 'none'; form-action 'none'; base-uri 'none'\">\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003ctitle>01-神秘扭蛋机\u003c/title>\n\u003cstyle>\n:root {\n  --bg: #fff8f0;\n  --accent: #f26a1e;\n  --accent-lt: #fff1e6;\n  --text-h: #1a0d08;\n  --text-body: #3c2416;\n  --text-muted: #9a8070;\n  --font: \"PingFang SC\",\"Microsoft YaHei\",\"Noto Sans SC\",sans-serif;\n}\n*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}\nbody{width:390px;min-height:844px;background:var(--bg);font-family:var(--font);display:flex;flex-direction:column;overflow-x:hidden}\n\n/* 导航 */\n.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--text-h);border-bottom:1px solid #f0e8df;background:#fff}\n\n/* 扭蛋机主体 */\n.machine-wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 16px 16px}\n.machine-title{font-size:13px;color:var(--text-muted);margin-bottom:12px}\n\n.machine{position:relative;width:230px;height:230px}\n/* 外壳 SVG 背景 */\n.machine-body{width:230px;height:230px;position:relative}\n\n/* 机身装饰文字 */\n.machine-label{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#e8572a;letter-spacing:3px;white-space:nowrap}\n\n/* 漂浮球 */\n.balls{position:absolute;inset:40px 30px 60px;overflow:hidden;border-radius:50%}\n.ball{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.3);animation:float 3s ease-in-out infinite}\n.ball:nth-child(1){width:56px;height:56px;left:10px;top:12px;background:#f26a1e;animation-delay:0s}\n.ball:nth-child(2){width:48px;height:48px;right:8px;top:20px;background:#e8572a;animation-delay:.6s}\n.ball:nth-child(3){width:52px;height:52px;left:30px;bottom:10px;background:#ff9a40;animation-delay:1.1s}\n.ball:nth-child(4){width:44px;height:44px;right:14px;bottom:14px;background:#f5b800;animation-delay:.4s}\n.ball:nth-child(5){width:48px;height:48px;left:50%;top:50%;transform:translate(-50%,-60%);background:#e84393;animation-delay:.8s}\n@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}\n\n/* 出口管道 */\n.chute{width:36px;height:28px;background:linear-gradient(135deg,#c85820,#8a3010);border-radius:0 0 18px 18px;margin:0 auto 8px;position:relative}\n.chute::after{content:'▼';position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--accent)}\n\n/* 加菜区 */\n.add-section{width:100%;background:#fff;border-radius:16px;padding:14px 16px;margin-top:8px;box-shadow:0 4px 16px rgba(242,106,30,0.1)}\n.add-title{font-size:13px;font-weight:700;color:var(--text-h);margin-bottom:10px}\n.ball-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}\n.ball-chip{display:flex;align-items:center;gap:5px;background:var(--accent-lt);color:var(--accent);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}\n.chip-rm{color:#ccc;font-size:14px;cursor:pointer}\n.add-row{display:flex;gap:8px}\n.add-input{flex:1;border:1.5px solid #f0e8df;border-radius:999px;padding:8px 14px;font-size:13px;color:var(--text-body);outline:none}\n.add-btn{background:var(--accent);color:#fff;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:700;white-space:nowrap}\n\n/* 大按钮 */\n.draw-btn{margin:16px 0 0;width:100%;background:linear-gradient(135deg,#ff9a5b,#e8572a);color:#fff;border-radius:16px;padding:18px 0;text-align:center;font-size:17px;font-weight:800;letter-spacing:2px;box-shadow:0 8px 24px rgba(242,106,30,0.35)}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\n\u003c!-- 导航 -->\n\u003cdiv class=\"nav\">🎱 吃什么靠命\u003c/div>\n\n\u003c!-- 扭蛋机 -->\n\u003cdiv class=\"machine-wrap\">\n  \u003cdiv class=\"machine-title\">盲盒里的菜 → 摇出来的就吃！\u003c/div>\n\n  \u003cdiv class=\"machine\">\n    \u003csvg width=\"230\" height=\"230\" viewBox=\"0 0 230 230\" fill=\"none\">\n      \u003c!-- 机身外框 -->\n      \u003cellipse cx=\"115\" cy=\"105\" rx=\"88\" ry=\"90\" fill=\"url(#gloss)\" stroke=\"#d4601a\" stroke-width=\"3\"/>\n      \u003c!-- 顶部螺丝装饰 -->\n      \u003ccircle cx=\"115\" cy=\"22\" r=\"8\" fill=\"#c85820\" stroke=\"#8a3010\" stroke-width=\"2\"/>\n      \u003c!-- 玻璃高光 -->\n      \u003cellipse cx=\"85\" cy=\"65\" rx=\"22\" ry=\"14\" fill=\"rgba(255,255,255,0.28)\" transform=\"rotate(-20,85,65)\"/>\n      \u003c!-- 底座 -->\n      \u003crect x=\"68\" y=\"186\" width=\"94\" height=\"22\" rx=\"11\" fill=\"#c85820\"/>\n      \u003crect x=\"84\" y=\"204\" width=\"62\" height=\"14\" rx=\"7\" fill=\"#8a3010\"/>\n      \u003c!-- 出口 -->\n      \u003crect x=\"98\" y=\"168\" width=\"34\" height=\"22\" rx=\"6\" fill=\"#8a3010\"/>\n      \u003cdefs>\n        \u003cradialGradient id=\"gloss\" cx=\"40%\" cy=\"35%\" r=\"65%\">\n          \u003cstop offset=\"0%\" stop-color=\"#ffb870\"/>\n          \u003cstop offset=\"60%\" stop-color=\"#f26a1e\"/>\n          \u003cstop offset=\"100%\" stop-color=\"#8a3010\"/>\n        \u003c/radialGradient>\n      \u003c/defs>\n    \u003c/svg>\n\n    \u003c!-- 漂浮球 -->\n    \u003cdiv class=\"balls\">\n      \u003cdiv class=\"ball\">排骨\u003c/div>\n      \u003cdiv class=\"ball\">莴笋\u003c/div>\n      \u003cdiv class=\"ball\">鸡丁\u003c/div>\n      \u003cdiv class=\"ball\">卷馍\u003c/div>\n      \u003cdiv class=\"ball\">疙瘩汤\u003c/div>\n    \u003c/div>\n\n    \u003cdiv class=\"machine-label\">MYSTERY BOX\u003c/div>\n  \u003c/div>\n\n  \u003cdiv class=\"chute\">\u003c/div>\n\n  \u003c!-- 加菜区 -->\n  \u003cdiv class=\"add-section\">\n    \u003cdiv class=\"add-title\">盲盒里的菜 · 5道\u003c/div>\n    \u003cdiv class=\"ball-list\">\n      \u003cdiv class=\"ball-chip\">红烧排骨\u003cspan class=\"chip-rm\">×\u003c/span>\u003c/div>\n      \u003cdiv class=\"ball-chip\">清炒莴笋\u003cspan class=\"chip-rm\">×\u003c/span>\u003c/div>\n      \u003cdiv class=\"ball-chip\">宫保鸡丁\u003cspan class=\"chip-rm\">×\u003c/span>\u003c/div>\n      \u003cdiv class=\"ball-chip\">阜阳卷馍\u003cspan class=\"chip-rm\">×\u003c/span>\u003c/div>\n      \u003cdiv class=\"ball-chip\">老碗会疙瘩汤\u003cspan class=\"chip-rm\">×\u003c/span>\u003c/div>\n    \u003c/div>\n    \u003cdiv class=\"add-row\">\n      \u003cinput class=\"add-input\" placeholder=\"输入菜名…\" value=\"\">\n      \u003cdiv class=\"add-btn\">+ 加菜\u003c/div>\n    \u003c/div>\n  \u003c/div>\n\n  \u003cdiv class=\"draw-btn\">🎲 摇一摇，开始抽！\u003c/div>\n\u003c/div>\n\n\u003c/body>\n\u003c/html>\n","name":"神秘扭蛋机","concept":"像站在扭蛋机前：投币、机器转、球滚出来——随机感最强","typography":"标题苹方 900 / 菜名小球苹方 700","palette":["#fff8f0","#1a0d08","#f26a1e"],"traits":["圆形容器SVG机身，球在里面漂浮","菜品显示为彩色小圆球","橙色系和点餐页风格一致"]},{"id":"02","kind":"html","viewport":{"w":390,"h":844},"interactive":false,"html":"\u003c!DOCTYPE html>\n\u003chtml lang=\"zh-Hans\">\n\u003chead>\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; script-src 'none'; form-action 'none'; base-uri 'none'\">\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003ctitle>02-神秘礼盒\u003c/title>\n\u003cstyle>\n:root {\n  --bg: #fff6ee;\n  --bg-card: #ffffff;\n  --accent: #e8572a;\n  --gold: #f5b800;\n  --accent-lt: #fff1e6;\n  --text-h: #1a0d08;\n  --text-muted: #9a8070;\n  --font: \"PingFang SC\",\"Microsoft YaHei\",\"Noto Sans SC\",sans-serif;\n}\n*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}\nbody{width:390px;min-height:844px;background:var(--bg);font-family:var(--font);display:flex;flex-direction:column;overflow-x:hidden}\n\n/* 导航 */\n.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--text-h);background:var(--bg)}\n.nav-hint{font-size:11px;color:var(--text-muted);margin-left:8px;font-weight:400}\n\n/* 礼盒区 */\n.box-area{display:flex;flex-direction:column;align-items:center;padding:20px 20px 0}\n.box-tagline{font-size:13px;color:var(--text-muted);margin-bottom:16px}\n\n/* 礼盒 SVG */\n.box-svg-wrap{position:relative;width:200px;height:220px;animation:wobble 4s ease-in-out infinite}\n@keyframes wobble{0%,100%{transform:rotate(0deg)}20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}\n\n/* 结果卡占位（抽中后显示） */\n.result-placeholder{width:200px;height:72px;background:linear-gradient(135deg,#fff1e6,#ffe4cc);border-radius:16px;border:2px dashed #f5b800;display:flex;align-items:center;justify-content:center;margin:12px 0;color:#ccc;font-size:13px}\n\n/* 菜品列表 */\n.dishes-section{width:100%;background:var(--bg-card);border-radius:20px 20px 0 0;padding:16px 16px 20px;flex:1}\n.ds-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}\n.ds-title{font-size:15px;font-weight:700;color:var(--text-h)}\n.ds-count{font-size:12px;color:var(--text-muted);background:var(--accent-lt);padding:3px 10px;border-radius:999px;color:var(--accent);font-weight:600}\n\n.dish-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #f5ece4}\n.dish-item:last-child{border-bottom:none}\n.dish-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-right:12px}\n.dish-name{flex:1;font-size:14px;color:var(--text-h);font-weight:600}\n.dish-rm{font-size:12px;color:#ccc;padding:4px 10px;border:1px solid #f0e8df;border-radius:999px}\n\n.add-row{display:flex;gap:8px;margin-top:12px}\n.add-input{flex:1;border:1.5px solid #f0e8df;border-radius:999px;padding:9px 14px;font-size:13px;outline:none;color:var(--text-h)}\n.add-from-menu{font-size:12px;color:var(--accent);border:1.5px solid var(--accent-lt);background:var(--accent-lt);border-radius:999px;padding:9px 14px;white-space:nowrap;font-weight:600}\n\n/* 底部大按钮 */\n.draw-wrap{padding:12px 20px 32px;background:var(--bg-card)}\n.draw-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--accent));color:#fff;border-radius:16px;padding:18px 0;text-align:center;font-size:17px;font-weight:800;letter-spacing:2px;box-shadow:0 8px 28px rgba(232,87,42,0.32)}\n.draw-sub{text-align:center;font-size:11px;color:var(--text-muted);margin-top:8px}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\n\u003c!-- 导航 -->\n\u003cdiv class=\"nav\">🎁 今天吃什么\u003cspan class=\"nav-hint\">靠命\u003c/span>\u003c/div>\n\n\u003c!-- 礼盒区 -->\n\u003cdiv class=\"box-area\">\n  \u003cdiv class=\"box-tagline\">摇一摇礼盒，命运帮你选 🎀\u003c/div>\n\n  \u003cdiv class=\"box-svg-wrap\">\n    \u003csvg width=\"200\" height=\"220\" viewBox=\"0 0 200 220\" fill=\"none\">\n      \u003c!-- 盒盖 -->\n      \u003crect x=\"20\" y=\"52\" width=\"160\" height=\"40\" rx=\"10\" fill=\"#e8572a\"/>\n      \u003c!-- 盒盖高光 -->\n      \u003crect x=\"28\" y=\"58\" width=\"144\" height=\"12\" rx=\"6\" fill=\"rgba(255,255,255,0.22)\"/>\n      \u003c!-- 丝带横 -->\n      \u003crect x=\"20\" y=\"64\" width=\"160\" height=\"16\" rx=\"4\" fill=\"#f5b800\"/>\n      \u003c!-- 蝴蝶结 -->\n      \u003cellipse cx=\"100\" cy=\"52\" rx=\"22\" ry=\"12\" fill=\"#f5b800\" transform=\"rotate(-15,100,52)\"/>\n      \u003cellipse cx=\"100\" cy=\"52\" rx=\"22\" ry=\"12\" fill=\"#f5b800\" transform=\"rotate(15,100,52)\"/>\n      \u003ccircle cx=\"100\" cy=\"52\" r=\"9\" fill=\"#e8572a\"/>\n      \u003ccircle cx=\"100\" cy=\"52\" r=\"5\" fill=\"#f5b800\"/>\n      \u003c!-- 盒身 -->\n      \u003crect x=\"20\" y=\"88\" width=\"160\" height=\"112\" rx=\"10\" fill=\"#ff7a3a\"/>\n      \u003c!-- 盒身竖丝带 -->\n      \u003crect x=\"88\" y=\"88\" width=\"24\" height=\"112\" fill=\"#f5b800\"/>\n      \u003c!-- 盒身暗纹 -->\n      \u003crect x=\"28\" y=\"96\" width=\"140\" height=\"8\" rx=\"4\" fill=\"rgba(255,255,255,0.1)\"/>\n      \u003c!-- 盒底阴影 -->\n      \u003cellipse cx=\"100\" cy=\"204\" rx=\"72\" ry=\"10\" fill=\"rgba(232,87,42,0.18)\"/>\n      \u003c!-- 问号 -->\n      \u003ctext x=\"100\" y=\"158\" text-anchor=\"middle\" font-size=\"40\" font-weight=\"900\" fill=\"rgba(255,255,255,0.4)\" font-family=\"PingFang SC,sans-serif\">?\u003c/text>\n    \u003c/svg>\n  \u003c/div>\n\n  \u003cdiv class=\"result-placeholder\">抽中结果会出现在这里 ✨\u003c/div>\n\u003c/div>\n\n\u003c!-- 菜品列表 -->\n\u003cdiv class=\"dishes-section\">\n  \u003cdiv class=\"ds-header\">\n    \u003cspan class=\"ds-title\">盲盒里有这些菜\u003c/span>\n    \u003cspan class=\"ds-count\">5 道\u003c/span>\n  \u003c/div>\n\n  \u003cdiv class=\"dish-item\">\n    \u003cdiv class=\"dish-dot\">\u003c/div>\n    \u003cspan class=\"dish-name\">红烧排骨\u003c/span>\n    \u003cdiv class=\"dish-rm\">删除\u003c/div>\n  \u003c/div>\n  \u003cdiv class=\"dish-item\">\n    \u003cdiv class=\"dish-dot\" style=\"background:#f5b800\">\u003c/div>\n    \u003cspan class=\"dish-name\">清炒莴笋\u003c/span>\n    \u003cdiv class=\"dish-rm\">删除\u003c/div>\n  \u003c/div>\n  \u003cdiv class=\"dish-item\">\n    \u003cdiv class=\"dish-dot\" style=\"background:#2e9e5b\">\u003c/div>\n    \u003cspan class=\"dish-name\">宫保鸡丁\u003c/span>\n    \u003cdiv class=\"dish-rm\">删除\u003c/div>\n  \u003c/div>\n  \u003cdiv class=\"dish-item\">\n    \u003cdiv class=\"dish-dot\" style=\"background:#6b8cff\">\u003c/div>\n    \u003cspan class=\"dish-name\">阜阳卷馍\u003c/span>\n    \u003cdiv class=\"dish-rm\">删除\u003c/div>\n  \u003c/div>\n  \u003cdiv class=\"dish-item\">\n    \u003cdiv class=\"dish-dot\" style=\"background:#e84393\">\u003c/div>\n    \u003cspan class=\"dish-name\">老碗会疙瘩汤\u003c/span>\n    \u003cdiv class=\"dish-rm\">删除\u003c/div>\n  \u003c/div>\n\n  \u003cdiv class=\"add-row\">\n    \u003cinput class=\"add-input\" placeholder=\"输入菜名加入盲盒…\">\n    \u003cdiv class=\"add-from-menu\">从菜单选 ＋\u003c/div>\n  \u003c/div>\n\u003c/div>\n\n\u003c!-- 大按钮 -->\n\u003cdiv class=\"draw-wrap\">\n  \u003cdiv class=\"draw-btn\">🎁 摇一摇，开盒！\u003c/div>\n  \u003cdiv class=\"draw-sub\">随机从上面 5 道菜里抽一道\u003c/div>\n\u003c/div>\n\n\u003c/body>\n\u003c/html>\n","name":"神秘礼盒","concept":"一个包着丝带的礼盒，摇一摇开盖——期待感 + 惊喜感最强","typography":"标题苹方 800 / 菜名列表苹方 600","palette":["#fff6ee","#e8572a","#f5b800"],"traits":["SVG礼盒正视图带蝴蝶结","菜品以彩色列表展示","金橙配色独特，底部大按钮清晰"]},{"id":"03","kind":"html","viewport":{"w":390,"h":844},"interactive":false,"html":"\u003c!DOCTYPE html>\n\u003chtml lang=\"zh-Hans\">\n\u003chead>\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; script-src 'none'; form-action 'none'; base-uri 'none'\">\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003ctitle>03-老虎机转盘\u003c/title>\n\u003cstyle>\n:root {\n  --bg: #2a1a0e;\n  --bg-card: #3d2810;\n  --bg-reel: #1e1208;\n  --accent: #ff8c3a;\n  --gold: #f5c842;\n  --text-h: #fff0e0;\n  --text-muted: rgba(255,220,160,0.5);\n  --font: \"PingFang SC\",\"Microsoft YaHei\",\"Noto Sans SC\",sans-serif;\n}\n*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}\nbody{width:390px;min-height:844px;background:var(--bg);font-family:var(--font);display:flex;flex-direction:column;overflow-x:hidden;color:var(--text-h)}\n\n/* 导航 */\n.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--gold);background:var(--bg)}\n\n/* 老虎机主体 */\n.slot-machine{margin:16px 20px 0;background:var(--bg-card);border-radius:24px;padding:20px 16px;border:2px solid rgba(245,200,66,0.3);box-shadow:0 0 30px rgba(255,140,58,0.2)}\n.slot-title{text-align:center;font-size:12px;color:var(--text-muted);letter-spacing:2px;margin-bottom:16px;text-transform:uppercase}\n\n/* 卷轴窗口 */\n.reels{display:flex;gap:8px;justify-content:center;margin-bottom:12px}\n.reel{flex:1;height:140px;background:var(--bg-reel);border-radius:12px;border:2px solid rgba(245,200,66,0.4);overflow:hidden;position:relative}\n/* 高亮中间行 */\n.reel::before{content:'';position:absolute;top:50%;left:0;right:0;height:46px;transform:translateY(-50%);background:rgba(255,140,58,0.12);border-top:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);z-index:1;pointer-events:none}\n.reel-inner{display:flex;flex-direction:column;animation:spin 0.8s ease-out}\n@keyframes spin{0%{transform:translateY(-120px)}100%{transform:translateY(0)}}\n.reel-cell{height:46px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--text-h);flex-shrink:0;padding:0 4px;text-align:center;line-height:1.3}\n.reel-cell.highlight{color:var(--gold)}\n\n/* 拉杆区 */\n.lever-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:4px}\n.lever-hint{font-size:11px;color:var(--text-muted)}\n.lever-icon{width:36px;height:60px;position:relative;display:flex;flex-direction:column;align-items:center}\n.lever-ball{width:18px;height:18px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}\n.lever-rod{width:4px;height:38px;background:linear-gradient(to bottom,var(--accent),#8a3010);border-radius:2px}\n.lever-base{width:28px;height:6px;background:#8a3010;border-radius:3px}\n\n/* 菜品管理 */\n.manage-section{margin:12px 20px 0;background:var(--bg-card);border-radius:16px;padding:14px 14px 10px}\n.ms-title{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:10px}\n.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}\n.tag{background:rgba(255,140,58,0.15);color:var(--accent);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;border:1px solid rgba(255,140,58,0.3);display:flex;align-items:center;gap:5px}\n.tag-rm{color:rgba(255,140,58,0.4);font-size:11px}\n.ms-add{display:flex;gap:8px}\n.ms-input{flex:1;background:#1e1208;border:1.5px solid rgba(255,140,58,0.3);border-radius:999px;padding:8px 12px;font-size:12px;color:var(--text-h);outline:none}\n.ms-btn{background:var(--accent);color:#fff;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;white-space:nowrap}\n\n/* 大按钮 */\n.draw-wrap{margin:12px 20px 32px}\n.draw-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--accent));color:#1a0d08;border-radius:16px;padding:18px 0;text-align:center;font-size:17px;font-weight:900;letter-spacing:3px;box-shadow:0 8px 28px rgba(255,140,58,0.4)}\n.jackpot-hint{text-align:center;font-size:11px;color:var(--text-muted);margin-top:8px}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\n\u003c!-- 导航 -->\n\u003cdiv class=\"nav\">🎰 今天吃什么\u003c/div>\n\n\u003c!-- 老虎机 -->\n\u003cdiv class=\"slot-machine\">\n  \u003cdiv class=\"slot-title\">🎲 命运转盘 · 三轴同停得大奖\u003c/div>\n\n  \u003cdiv class=\"reels\">\n    \u003c!-- 卷轴 1 -->\n    \u003cdiv class=\"reel\">\n      \u003cdiv class=\"reel-inner\">\n        \u003cdiv class=\"reel-cell\">宫保鸡丁\u003c/div>\n        \u003cdiv class=\"reel-cell\">清炒莴笋\u003c/div>\n        \u003cdiv class=\"reel-cell highlight\">红烧排骨\u003c/div>\n        \u003cdiv class=\"reel-cell\">阜阳卷馍\u003c/div>\n        \u003cdiv class=\"reel-cell\">疙瘩汤\u003c/div>\n      \u003c/div>\n    \u003c/div>\n    \u003c!-- 卷轴 2 -->\n    \u003cdiv class=\"reel\">\n      \u003cdiv class=\"reel-inner\" style=\"animation-delay:.1s\">\n        \u003cdiv class=\"reel-cell\">疙瘩汤\u003c/div>\n        \u003cdiv class=\"reel-cell\">宫保鸡丁\u003c/div>\n        \u003cdiv class=\"reel-cell highlight\">宫保鸡丁\u003c/div>\n        \u003cdiv class=\"reel-cell\">红烧排骨\u003c/div>\n        \u003cdiv class=\"reel-cell\">清炒莴笋\u003c/div>\n      \u003c/div>\n    \u003c/div>\n    \u003c!-- 卷轴 3 -->\n    \u003cdiv class=\"reel\">\n      \u003cdiv class=\"reel-inner\" style=\"animation-delay:.2s\">\n        \u003cdiv class=\"reel-cell\">阜阳卷馍\u003c/div>\n        \u003cdiv class=\"reel-cell\">红烧排骨\u003c/div>\n        \u003cdiv class=\"reel-cell highlight\">宫保鸡丁\u003c/div>\n        \u003cdiv class=\"reel-cell\">疙瘩汤\u003c/div>\n        \u003cdiv class=\"reel-cell\">清炒莴笋\u003c/div>\n      \u003c/div>\n    \u003c/div>\n  \u003c/div>\n\n  \u003cdiv class=\"lever-row\">\n    \u003cspan class=\"lever-hint\">拉下去开始转 →\u003c/span>\n    \u003cdiv class=\"lever-icon\">\n      \u003cdiv class=\"lever-ball\">\u003c/div>\n      \u003cdiv class=\"lever-rod\">\u003c/div>\n      \u003cdiv class=\"lever-base\">\u003c/div>\n    \u003c/div>\n  \u003c/div>\n\u003c/div>\n\n\u003c!-- 菜品管理 -->\n\u003cdiv class=\"manage-section\">\n  \u003cdiv class=\"ms-title\">转盘里的菜 · 5道\u003c/div>\n  \u003cdiv class=\"tags\">\n    \u003cdiv class=\"tag\">红烧排骨 \u003cspan class=\"tag-rm\">×\u003c/span>\u003c/div>\n    \u003cdiv class=\"tag\">清炒莴笋 \u003cspan class=\"tag-rm\">×\u003c/span>\u003c/div>\n    \u003cdiv class=\"tag\">宫保鸡丁 \u003cspan class=\"tag-rm\">×\u003c/span>\u003c/div>\n    \u003cdiv class=\"tag\">阜阳卷馍 \u003cspan class=\"tag-rm\">×\u003c/span>\u003c/div>\n    \u003cdiv class=\"tag\">疙瘩汤 \u003cspan class=\"tag-rm\">×\u003c/span>\u003c/div>\n  \u003c/div>\n  \u003cdiv class=\"ms-add\">\n    \u003cinput class=\"ms-input\" placeholder=\"输入菜名…\">\n    \u003cdiv class=\"ms-btn\">加菜 ＋\u003c/div>\n  \u003c/div>\n\u003c/div>\n\n\u003c!-- 大按钮 -->\n\u003cdiv class=\"draw-wrap\">\n  \u003cdiv class=\"draw-btn\">🎰 开始转！\u003c/div>\n  \u003cdiv class=\"jackpot-hint\">三轴停在同一道菜 → 烟花彩蛋 🎆\u003c/div>\n\u003c/div>\n\n\u003c/body>\n\u003c/html>\n","name":"老虎机转盘","concept":"三个卷轴咔咔转，停下来的就是命——视觉冲击最强","typography":"标题苹方 900 / 卷轴菜名苹方 700","palette":["#2a1a0e","#3d2810","#ff8c3a"],"traits":["三列滚动卷轴，停中间行","深色主题，金橙配色","三轴同名触发大奖彩蛋"]}]};
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, attrs = {}, kids = []) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'text') n.textContent = v; else if (k === 'style') n.style.cssText = v; else n.setAttribute(k, v);
+    }
+    for (const k of [].concat(kids)) if (k) n.append(k);
+    return n;
+  };
+  if (!DATA || !Array.isArray(DATA.candidates) || !DATA.candidates.length) {
+    $('#grid').append(el('div', {class: 'empty', text: '这是对比页模板，还没有放入候选。请用 build-explorer.mjs 或 build_explorer.py 生成。'}));
+    return;
+  }
+  const list = DATA.candidates;
+  const PLATFORM_LABEL = () => ({wechat: '微信小程序（已叠加状态栏和胶囊）', douyin: '抖音小程序（已叠加状态栏和胶囊）', alipay: '支付宝小程序（已叠加状态栏和胶囊）'}[DATA.platform] || '');
+  const round = DATA.round || '01';
+  document.title = (DATA.title || '风格对比') + ' · 第 ' + round + ' 轮';
+  $('#title').textContent = DATA.title || '风格对比';
+  $('#meta').textContent = ['第 ' + round + ' 轮', list.length + ' 个候选', PLATFORM_LABEL(), DATA.brief || ''].filter(Boolean).join(' · ');
+  let picked = null, current = 0, actual = false;
+
+  // 候选放进无同源权限的沙箱：静态稿不跑脚本，可操作小样才允许脚本，任何时候都不能联网
+  function surface(c) {
+    if (c.kind === 'image') return el('img', {class: 'shot', src: c.src, alt: c.name});
+    const f = el('iframe', {title: c.name, loading: 'lazy', sandbox: c.interactive ? 'allow-scripts' : '', scrolling: 'no'});
+    f.srcdoc = c.html;
+    return f;
+  }
+  // 小程序：在画面上叠一层状态栏和右上角胶囊，看清哪里会被挡住（几何与 shoot.mjs 一致）
+  const PLATFORM = {wechat: '微信', douyin: '抖音', alipay: '支付宝'}[DATA.platform] || '';
+  function device(c) {
+    if (!PLATFORM || c.kind === 'image') return null;
+    const bar = c.viewport.h >= 780 ? 47 : 20, d = el('div', {class: 'dev', 'aria-hidden': 'true'});
+    d.innerHTML = '<div class="bar" style="height:' + bar + 'px;padding-top:' + (bar > 30 ? 12 : 0) + 'px"><span>9:41</span><span>●●●</span></div>'
+      + '<div class="cap" style="left:' + (c.viewport.w - 94) + 'px;top:' + (bar + 4) + 'px;width:87px;height:32px"><svg width="20" height="6" viewBox="0 0 20 6"><circle cx="3" cy="3" r="2.4"/><circle cx="10" cy="3" r="3"/><circle cx="17" cy="3" r="2.4"/></svg><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#111" stroke-width="2"/><circle cx="9" cy="9" r="3"/></svg></div>'
+      + (bar > 30 ? '<div class="home"></div>' : '');
+    return d;
+  }
+  function size(node, c, scale) {
+    node.style.width = c.viewport.w + 'px';
+    node.style.height = c.viewport.h + 'px';
+    node.style.transform = scale === 1 ? '' : 'scale(' + scale + ')';
+  }
+  const cards = list.map((c, i) => {
+    const stage = el('div', {class: 'stage', title: '点开单张查看'});
+    const s = surface(c), dv = device(c); stage.append(s); if (dv) stage.append(dv);
+    const pal = (c.palette || []).map((hex) => el('span', {}, [el('i', {style: 'background:' + hex}), hex]));
+    const card = el('article', {class: 'card'}, [stage, el('div', {class: 'info'}, [
+      el('h2', {}, [el('span', {class: 'num', text: c.id}), c.name, c.baseline ? el('span', {class: 'tag', text: '现状'}) : null,
+        c.interactive ? el('span', {class: 'tag', text: '可操作'}) : null, DATA.recommend === c.id ? el('span', {class: 'tag rec', text: '推荐'}) : null]),
+      c.concept ? el('p', {class: 'concept', text: c.concept}) : null,
+      c.typography ? el('p', {class: 'type', text: '字体：' + c.typography}) : null,
+      pal.length ? el('div', {class: 'sw'}, pal) : null,
+      (c.traits || []).length ? el('ul', {class: 'traits'}, c.traits.map((t) => el('li', {text: t}))) : null,
+      el('div', {class: 'acts'}, [
+        el('button', {type: 'button', class: 'btn', 'data-view': i, text: '单张看'}),
+        el('button', {type: 'button', class: 'btn primary', 'data-pick': i, text: '选这一稿'})])
+    ])]);
+    stage.addEventListener('click', () => openSingle(i));
+    new ResizeObserver(() => {
+      const w = stage.clientWidth; if (!w) return;
+      const k = w / c.viewport.w;
+      // 并排时最多显示 1.6 倍宽度的高度，长页只看首屏，避免卡片被拉得很长
+      stage.style.height = Math.round(Math.min(c.viewport.h, c.viewport.w * 2.2) * k) + 'px';
+      size(s, c, k); if (dv) size(dv, c, k);
+    }).observe(stage);
+    return card;
+  });
+  // 手机竖屏候选卡片窄一些，桌面候选宽一些
+  const narrow = list.every((c) => c.viewport.w <= 600);
+  $('#grid').style.setProperty('--card', narrow ? '260px' : '420px');
+  $('#grid').append(...cards);
+
+  const tabs = list.map((c, i) => el('button', {type: 'button', class: 'btn', 'data-tab': i, 'aria-pressed': 'false', text: c.id + ' ' + c.name}));
+  const fitBtn = el('button', {type: 'button', class: 'btn', id: 'fit', text: '实际尺寸 100%'});
+  $('#tabs').append(...tabs, fitBtn, el('button', {type: 'button', class: 'btn primary', id: 'pickCur', text: '选这一稿'}));
+
+  function renderSingle() {
+    const c = list[current], v = $('#viewer');
+    tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === current)));
+    fitBtn.textContent = actual ? '适应窗口' : '实际尺寸 100%';
+    v.classList.toggle('fit', !actual);
+    v.replaceChildren();
+    const s = surface(c); s.removeAttribute('loading'); s.removeAttribute('scrolling');
+    const dv = device(c), frame = el('div', {class: 'frame'}, [s, dv]); v.append(frame);
+    const availW = v.clientWidth - 32, availH = v.clientHeight - 32 || window.innerHeight - 260;
+    const k = actual ? 1 : Math.min(1, availW / c.viewport.w, Math.max(availH, 300) / c.viewport.h);
+    size(s, c, k); if (dv) size(dv, c, k);
+    frame.style.width = Math.round(c.viewport.w * k) + 'px';
+    frame.style.height = Math.round(c.viewport.h * k) + 'px';
+    $('#vhint').textContent = c.viewport.w + '×' + c.viewport.h + (actual ? ' · 实际尺寸' : ' · 已缩放到 ' + Math.round(k * 100) + '%') + ' · ← → 切换候选';
+  }
+  function setMode(m) {
+    document.body.className = 'mode-' + m;
+    document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+    if (m === 'single') renderSingle();
+  }
+  function openSingle(i) { current = i; setMode('single'); }
+  function pick(i) {
+    picked = i;
+    cards.forEach((c, j) => c.classList.toggle('picked', j === i));
+    $('#pick').classList.add('on');
+    $('#pickName').textContent = '已选：' + list[i].id + ' ' + list[i].name;
+    $('#out').classList.remove('on');
+  }
+  function sentence() {
+    const c = list[picked], note = $('#note').value.trim();
+    return '第' + round + '轮：选 ' + c.id + '「' + c.name + '」' + (note ? '。意见：' + note : '');
+  }
+  async function copy() {
+    const text = sentence(), out = $('#out');
+    // 先用同步复制（双击打开的 file:// 页面里最稳），不行再用剪贴板接口；接口可能卡在权限询问，所以限时
+    let ok = false;
+    const t = el('textarea', {style: 'position:fixed;left:-9999px'}); t.value = text; document.body.append(t); t.select();
+    try { ok = document.execCommand('copy'); } catch {}
+    t.remove();
+    if (!ok && navigator.clipboard) {
+      try { await Promise.race([navigator.clipboard.writeText(text), new Promise((_, no) => setTimeout(no, 1500))]); ok = true; } catch {}
+    }
+    out.textContent = (ok ? '已复制，回到对话里粘贴发送：' : '复制没成功，请手动选中这句发给助手：') + text;
+    out.classList.add('on');
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) setMode(b.dataset.mode);
+    else if (b.dataset.view) openSingle(+b.dataset.view);
+    else if (b.dataset.pick) pick(+b.dataset.pick);
+    else if (b.dataset.tab) { current = +b.dataset.tab; renderSingle(); }
+    else if (b.id === 'fit') { actual = !actual; renderSingle(); }
+    else if (b.id === 'pickCur') pick(current);
+    else if (b.id === 'copy') copy();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('mode-single') || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') { current = (current + 1) % list.length; renderSingle(); }
+    if (e.key === 'ArrowLeft') { current = (current - 1 + list.length) % list.length; renderSingle(); }
+  });
+  addEventListener('resize', () => { if (document.body.classList.contains('mode-single') && !actual) renderSingle(); });
+})();
+</script>
+</body></html>

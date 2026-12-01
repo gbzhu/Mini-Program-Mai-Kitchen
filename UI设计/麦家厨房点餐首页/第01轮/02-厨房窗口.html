@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02-厨房窗口</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-page: #f8f4f0;
+  --bg-rec: #fff8f4;
+  --text-h: #1a0f0a;
+  --text-body: #3d2b22;
+  --text-muted: #9a8070;
+  --accent: #f26a1e;
+  --accent-light: #fff1e8;
+  --cat-active: #f26a1e;
+  --cart-bg: #1a0f0a;
+  --r-img: 10px;
+  --r-rec: 12px;
+  --r-btn: 20px;
+  --font-body: "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-num: "DIN Alternate","Bahnschrift","Segoe UI",system-ui,sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  background: var(--bg-page);
+  font-family: var(--font-body);
+  color: var(--text-body);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 状态栏 */
+.statusbar {
+  height: 47px;
+  background: var(--bg);
+  display: flex;
+  align-items: flex-end;
+  padding: 0 16px 7px;
+  flex-shrink: 0;
+}
+.statusbar-time { font-size: 15px; font-weight: 700; color: var(--text-h); font-family: var(--font-num); }
+.statusbar-icons { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+
+/* 导航栏 */
+.navbar {
+  height: 44px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  padding: 0 104px 0 16px;
+  flex-shrink: 0;
+  border-bottom: 1px solid #f0e8e0;
+}
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.navbar-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-h);
+  letter-spacing: 1px;
+}
+.navbar-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+/* 今日推荐横向滚动 */
+.recs-label {
+  padding: 14px 16px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+}
+.recs-label-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+.recs-label-line {
+  flex: 1;
+  height: 1px;
+  background: #f0e8e0;
+}
+.recs-scroll {
+  display: flex;
+  gap: 10px;
+  padding: 0 16px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg);
+}
+.recs-scroll::-webkit-scrollbar { display: none; }
+.rec-card {
+  flex-shrink: 0;
+  width: 100px;
+}
+.rec-img {
+  width: 100px;
+  height: 76px;
+  border-radius: var(--r-rec);
+  background: #d4a978;
+  object-fit: cover;
+}
+.rec-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-h);
+  margin-top: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rec-tag {
+  font-size: 11px;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+/* 分类标签 */
+.cat-nav {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 12px;
+  gap: 0;
+  background: var(--bg);
+  border-top: 1px solid #f0e8e0;
+}
+.cat-nav::-webkit-scrollbar { display: none; }
+.cat-tab {
+  flex-shrink: 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  position: relative;
+}
+.cat-tab.active {
+  color: var(--cat-active);
+  font-weight: 700;
+}
+.cat-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 8px; right: 8px; bottom: 0;
+  height: 2px;
+  background: var(--cat-active);
+  border-radius: 1px;
+}
+
+/* 菜品列表主体 */
+.body {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding-bottom: 72px;
+  background: var(--bg-page);
+}
+.body::-webkit-scrollbar { display: none; }
+
+.section-head {
+  padding: 16px 16px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-line {
+  width: 3px; height: 16px;
+  border-radius: 2px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.section-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+.section-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-num);
+}
+
+.dish-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid #f4ece4;
+}
+.dish-img {
+  width: 76px; height: 76px;
+  border-radius: var(--r-img);
+  background: #e8d8c8;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.dish-info {
+  flex: 1;
+  padding: 0 12px;
+  min-width: 0;
+}
+.dish-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-h);
+  line-height: 1.3;
+}
+.dish-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
+.add-btn {
+  flex-shrink: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: var(--r-btn);
+  white-space: nowrap;
+}
+.add-btn-off {
+  background: #fff1e8;
+  color: var(--accent);
+  border: 1px solid #fad0b4;
+}
+
+/* 购物车栏 */
+.cart-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 72px;
+  background: var(--cart-bg);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+}
+.cart-icon-wrap {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 12px;
+  position: relative;
+}
+.cart-icon-wrap svg { display: block; }
+.cart-badge {
+  position: absolute;
+  top: -4px; right: -4px;
+  min-width: 18px; height: 18px;
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--accent);
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+.cart-info {
+  flex: 1;
+}
+.cart-info-top {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.cart-info-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 1px;
+}
+.cart-btn {
+  background: var(--accent);
+  color: #fff;
+  padding: 11px 24px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+</style>
+</head>
+<body>
+
+<!-- 状态栏 -->
+<div class="statusbar">
+  <span class="statusbar-time">18:32</span>
+  <div class="statusbar-icons">
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="#1a0f0a"><rect x="0" y="4" width="3" height="8" rx="1"/><rect x="4.5" y="2.5" width="3" height="9.5" rx="1"/><rect x="9" y="1" width="3" height="11" rx="1"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" opacity=".3"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1a0f0a" stroke-width="1.5"><rect x="1" y="1" width="13" height="10" rx="2"/><path d="M14.5 4v4" stroke-width="2.5" stroke-linecap="round"/><rect x="2.5" y="2.5" width="8" height="7" rx="1" fill="#1a0f0a"/></svg>
+  </div>
+</div>
+
+<!-- 导航栏 -->
+<div class="navbar">
+  <div class="navbar-brand">
+    <div class="brand-dot"></div>
+    <span class="navbar-title">麦家厨房</span>
+  </div>
+  <span class="navbar-hint">皮大厨今日菜</span>
+</div>
+
+<!-- 今日推荐 -->
+<div class="recs-label">
+  <span class="recs-label-text">今日推荐</span>
+  <div class="recs-label-line"></div>
+</div>
+<div class="recs-scroll">
+  <div class="rec-card">
+    <div class="rec-img" style="background:#c8803a;"></div>
+    <div class="rec-name">红烧排骨</div>
+    <div class="rec-tag">· 肉</div>
+  </div>
+  <div class="rec-card">
+    <div class="rec-img" style="background:#8ab866;"></div>
+    <div class="rec-name">清炒莴笋</div>
+    <div class="rec-tag">· 蔬菜</div>
+  </div>
+  <div class="rec-card">
+    <div class="rec-img" style="background:#e0a060;"></div>
+    <div class="rec-name">宫保鸡丁</div>
+    <div class="rec-tag">· 快手菜</div>
+  </div>
+  <div class="rec-card">
+    <div class="rec-img" style="background:#6ab8c8;"></div>
+    <div class="rec-name">竹荪排骨汤</div>
+    <div class="rec-tag">· 汤</div>
+  </div>
+</div>
+
+<!-- 分类标签 -->
+<div class="cat-nav">
+  <div class="cat-tab active">肉</div>
+  <div class="cat-tab">蔬菜</div>
+  <div class="cat-tab">海鲜</div>
+  <div class="cat-tab">汤</div>
+  <div class="cat-tab">快手菜</div>
+  <div class="cat-tab">主食</div>
+  <div class="cat-tab">饮品</div>
+</div>
+
+<!-- 菜品列表 -->
+<div class="body">
+  <div class="section-head">
+    <div class="section-line"></div>
+    <span class="section-name">肉</span>
+    <span class="section-count">26 道</span>
+  </div>
+
+  <div class="dish-row">
+    <div class="dish-img" style="background:#c8803a;"></div>
+    <div class="dish-info">
+      <div class="dish-name">红烧排骨</div>
+      <div class="dish-desc">浓油赤酱，骨酥肉烂，下饭首选</div>
+    </div>
+    <div class="add-btn add-btn-off">不想吃 −</div>
+  </div>
+
+  <div class="dish-row">
+    <div class="dish-img" style="background:#c09a6a;"></div>
+    <div class="dish-info">
+      <div class="dish-name">农家一碗香</div>
+      <div class="dish-desc">猪肉豆腐粉条，家常咸鲜暖胃</div>
+    </div>
+    <div class="add-btn">想吃 +</div>
+  </div>
+
+  <div class="dish-row">
+    <div class="dish-img" style="background:#b8905a;"></div>
+    <div class="dish-info">
+      <div class="dish-name">干锅肥肠</div>
+      <div class="dish-desc">辣香干锅，肥肠劲道，越嚼越香</div>
+    </div>
+    <div class="add-btn">想吃 +</div>
+  </div>
+
+  <div class="dish-row">
+    <div class="dish-img" style="background:#d4b48a;"></div>
+    <div class="dish-info">
+      <div class="dish-name">葱油手撕鸡</div>
+      <div class="dish-desc">鸡肉嫩滑，葱油浓郁，简单好吃</div>
+    </div>
+    <div class="add-btn">想吃 +</div>
+  </div>
+
+  <div class="section-head" style="margin-top:4px;">
+    <div class="section-line"></div>
+    <span class="section-name">快手菜</span>
+    <span class="section-count">20 道</span>
+  </div>
+
+  <div class="dish-row">
+    <div class="dish-img" style="background:#e0a060;"></div>
+    <div class="dish-info">
+      <div class="dish-name">宫保鸡丁</div>
+      <div class="dish-desc">酸甜微辣，花生酥香</div>
+    </div>
+    <div class="add-btn">想吃 +</div>
+  </div>
+</div>
+
+<!-- 购物车栏 -->
+<div class="cart-bar">
+  <div class="cart-icon-wrap">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 2h2l2.5 11h9l2-7H6"/>
+      <circle cx="9.5" cy="18.5" r="1.5" fill="#ffffff" stroke="none"/>
+      <circle cx="16.5" cy="18.5" r="1.5" fill="#ffffff" stroke="none"/>
+    </svg>
+    <div class="cart-badge">3</div>
+  </div>
+  <div class="cart-info">
+    <div class="cart-info-top">3 道菜已选好</div>
+    <div class="cart-info-sub">点击查看清单</div>
+  </div>
+  <div class="cart-btn">去下单</div>
+</div>
+
+</body>
+</html>

@@ -2,7 +2,16 @@
   <view class="card add-card" bindtap="create">+ 新增一道菜</view>
   <view wx:if="{{!loading && groups.length}}" class="sort-tip">长按右侧拖拽手柄，可调整同类菜品在点餐页的顺序</view>
 
-  <view wx:for="{{groups}}" wx:key="category" wx:for-item="group" wx:for-index="groupIndex" class="category-section">
+  <view wx:if="{{!loading && categoryShortcuts.length}}" class="category-shortcut-wrap">
+    <scroll-view scroll-x class="category-shortcut-scroll" show-scrollbar="false" enhanced="true">
+      <view class="category-shortcut-list">
+        <view class="category-shortcut {{activeCategory === '全部' ? 'category-shortcut-on' : ''}}" bindtap="jumpToCategory" data-category="全部">全部</view>
+        <view wx:for="{{categoryShortcuts}}" wx:key="name" class="category-shortcut {{activeCategory === item.name ? 'category-shortcut-on' : ''}}" bindtap="jumpToCategory" data-category="{{item.name}}">{{item.name}}<text class="shortcut-count">{{item.count}}</text></view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:for="{{groups}}" wx:key="category" wx:for-item="group" wx:for-index="groupIndex" id="category-{{group.anchorIndex}}" class="category-section">
     <view class="category-head">
       <text class="category-name">{{group.category}}</text>
       <text class="category-count">{{group.items.length}} 道</text>

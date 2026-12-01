@@ -56,21 +56,23 @@
 
 .inspiration-options {
   display: flex;
-  margin: 0 -6rpx;
+  flex-wrap: nowrap;
+  gap: 8rpx;
+  width: 100%;
 }
 
 .inspiration-option {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
-  margin: 0 6rpx;
-  padding: 20rpx 8rpx;
+  padding: 18rpx 4rpx;
   box-sizing: border-box;
   border: 2rpx solid #f0e4dc;
   border-radius: 16rpx;
   text-align: center;
+  white-space: nowrap;
   color: #78645b;
   background: #fffaf6;
-  font-size: 25rpx;
+  font-size: 22rpx;
 }
 
 .inspiration-option-on {

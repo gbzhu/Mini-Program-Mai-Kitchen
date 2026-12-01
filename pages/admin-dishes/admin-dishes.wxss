@@ -12,8 +12,59 @@
   text-align: center;
 }
 
+.category-shortcut-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 -24rpx 24rpx;
+  padding: 12rpx 0;
+  background: rgba(255, 250, 246, 0.96);
+  box-shadow: 0 8rpx 22rpx rgba(89, 55, 39, 0.08);
+}
+
+.category-shortcut-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.category-shortcut-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 0 24rpx;
+}
+
+.category-shortcut {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 60rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #f0e4dc;
+  background: #ffffff;
+  color: #78645b;
+  font-size: 24rpx;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.category-shortcut-on {
+  border-color: #ff7a45;
+  background: #ff7a45;
+  color: #ffffff;
+  box-shadow: 0 8rpx 18rpx rgba(255, 122, 69, 0.22);
+}
+
+.shortcut-count {
+  margin-left: 8rpx;
+  font-size: 19rpx;
+  opacity: 0.72;
+}
+
 .category-section {
   margin-bottom: 28rpx;
+  scroll-margin-top: 140rpx;
 }
 
 .category-head {

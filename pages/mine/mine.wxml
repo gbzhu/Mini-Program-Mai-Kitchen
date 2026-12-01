@@ -1,11 +1,10 @@
 <view class="page">
-  <view class="hero">
-    <view class="hero-user">
-      <image wx:if="{{avatarUrl}}" class="hero-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
-      <view class="hero-name">{{signedIn ? (userName ? '你好，' + userName : '你好，家人') : '还没有登录'}}</view>
-      <view class="hero-sub" wx:if="{{signedIn && isAdmin}}">管理员</view>
-      <view class="hero-sub" wx:if="{{!signedIn}}">登录后才能下单、查看订单</view>
-    </view>
+  <view class="mine-hero">
+    <image wx:if="{{avatarUrl}}" class="mine-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
+    <view wx:else class="mine-avatar mine-avatar-empty">🧑</view>
+    <view class="mine-name">{{signedIn ? (userName ? '你好，' + userName : '你好，家人') : '还没有登录'}}</view>
+    <view class="hero-sub" wx:if="{{signedIn && isAdmin}}">管理员</view>
+    <view class="hero-sub" wx:if="{{!signedIn}}">登录后才能下单、查看订单</view>
   </view>
 
   <view wx:if="{{!signedIn && !loading}}" class="card">

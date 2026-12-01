@@ -1,5 +1,6 @@
 const app = getApp()
 const api = require('../../utils/api')
+const notify = require('../../utils/notify')
 
 const FILTERS = [
   { key: 'all', label: '全部' },
@@ -188,7 +189,17 @@ Page({
     const id = Number(event.currentTarget.dataset.id)
     const status = event.currentTarget.dataset.status
     try {
-      await api.updateOrderStatus(id, status)
+      const order = await api.updateOrderStatus(id, status)
+
+      // 接单 / 做好了：广播给家人微信群；失败不影响状态更新。
+      notify.notifyOrderStatus({
+        id: order.id,
+        ownerName: order.owner_name,
+        items: order.items,
+        note: order.note,
+        mealTime: order.meal_time,
+      }, status)
+
       wx.showToast({ title: '已更新', icon: 'none' })
       this.refresh()
     } catch (error) {

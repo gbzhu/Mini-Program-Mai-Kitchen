@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03-深夜食堂</title>
+<style>
+:root {
+  --bg: #1e1612;
+  --bg-card: #2a2016;
+  --bg-cat: #261c14;
+  --text-h: #f5ede6;
+  --text-body: #d4c4b6;
+  --text-muted: #7a6a5e;
+  --accent: #ff8c3a;
+  --accent-dim: rgba(255,140,58,0.15);
+  --border: rgba(255,255,255,0.07);
+  --r-img: 10px;
+  --r-btn: 20px;
+  --font-body: "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-num: "DIN Alternate","Bahnschrift","Segoe UI",system-ui,sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: var(--font-body);
+  color: var(--text-body);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 状态栏 */
+.statusbar {
+  height: 47px;
+  background: var(--bg);
+  display: flex;
+  align-items: flex-end;
+  padding: 0 16px 7px;
+  flex-shrink: 0;
+}
+.statusbar-time { font-size: 15px; font-weight: 700; color: var(--text-h); font-family: var(--font-num); }
+.statusbar-icons { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+
+/* 导航栏 */
+.navbar {
+  height: 44px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  padding: 0 104px 0 16px;
+  flex-shrink: 0;
+}
+.navbar-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--text-h);
+  letter-spacing: 1px;
+}
+.navbar-accent { color: var(--accent); }
+.navbar-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: 10px;
+  margin-top: 2px;
+}
+
+/* 分类横向滑动 */
+.cat-nav {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 10px 16px;
+  gap: 8px;
+  flex-shrink: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.cat-nav::-webkit-scrollbar { display: none; }
+.cat-chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.cat-chip.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+/* 菜品大图卡片列表 */
+.body {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 12px 16px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.body::-webkit-scrollbar { display: none; }
+
+/* 分类分隔行 */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 2px;
+}
+.section-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 大图卡片 */
+.dish-card {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-card);
+  flex-shrink: 0;
+}
+.dish-card-img {
+  width: 100%;
+  height: 148px;
+  display: block;
+  object-fit: cover;
+}
+.dish-card-gradient {
+  position: absolute;
+  left: 0; right: 0;
+  top: 60px; bottom: 0;
+  background: linear-gradient(to bottom, transparent 0%, rgba(26,16,8,0.9) 100%);
+}
+.dish-card-info {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 12px 14px 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.dish-card-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-h);
+  line-height: 1.3;
+  flex: 1;
+  min-width: 0;
+  margin-right: 10px;
+}
+.dish-card-desc {
+  font-size: 11px;
+  color: rgba(245,237,230,0.65);
+  margin-top: 3px;
+}
+.dish-card-btn {
+  flex-shrink: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: var(--r-btn);
+  white-space: nowrap;
+}
+.dish-card-btn-off {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+/* 小行卡片 */
+.dish-row {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border-radius: 10px;
+  padding: 10px 12px;
+  gap: 10px;
+}
+.dish-row-img {
+  width: 56px; height: 56px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #3a2c1e;
+}
+.dish-row-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dish-row-btn {
+  flex-shrink: 0;
+  border: 1px solid rgba(255,140,58,0.5);
+  color: var(--accent);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: var(--r-btn);
+  white-space: nowrap;
+}
+
+/* 购物车 */
+.cart-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 72px;
+  background: rgba(30,22,18,0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 12px;
+}
+.cart-num-big {
+  font-family: var(--font-num);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 32px;
+}
+.cart-label { font-size: 13px; color: var(--text-muted); flex: 1; }
+.cart-btn {
+  background: var(--accent);
+  color: #fff;
+  padding: 11px 28px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+
+<!-- 状态栏 -->
+<div class="statusbar">
+  <span class="statusbar-time">18:32</span>
+  <div class="statusbar-icons">
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="#f5ede6"><rect x="0" y="4" width="3" height="8" rx="1"/><rect x="4.5" y="2.5" width="3" height="9.5" rx="1"/><rect x="9" y="1" width="3" height="11" rx="1"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" opacity=".3"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#f5ede6" stroke-width="1.5"><rect x="1" y="1" width="13" height="10" rx="2"/><path d="M14.5 4v4" stroke-width="2.5" stroke-linecap="round"/><rect x="2.5" y="2.5" width="8" height="7" rx="1" fill="#f5ede6"/></svg>
+  </div>
+</div>
+
+<!-- 导航栏 -->
+<div class="navbar">
+  <span class="navbar-title">麦家厨<span class="navbar-accent">房</span></span>
+  <span class="navbar-sub">皮大厨今日菜</span>
+</div>
+
+<!-- 分类标签 -->
+<div class="cat-nav">
+  <div class="cat-chip active">肉</div>
+  <div class="cat-chip">蔬菜</div>
+  <div class="cat-chip">海鲜</div>
+  <div class="cat-chip">汤</div>
+  <div class="cat-chip">快手菜</div>
+  <div class="cat-chip">主食</div>
+  <div class="cat-chip">饮品</div>
+</div>
+
+<!-- 菜品列表 -->
+<div class="body">
+  <div class="section-head">
+    <span class="section-name">肉 · 26道</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- 大图卡片 -->
+  <div class="dish-card">
+    <div class="dish-card-img" style="background:linear-gradient(145deg,#8c4a1a 0%,#c87838 60%,#a85c24 100%);"></div>
+    <div class="dish-card-gradient"></div>
+    <div class="dish-card-info">
+      <div>
+        <div class="dish-card-name">红烧排骨</div>
+        <div class="dish-card-desc">浓油赤酱，骨酥肉烂</div>
+      </div>
+      <div class="dish-card-btn dish-card-btn-off">不想吃 −</div>
+    </div>
+  </div>
+
+  <div class="dish-card">
+    <div class="dish-card-img" style="background:linear-gradient(145deg,#5c3010 0%,#9a6830 60%,#7a4820 100%);"></div>
+    <div class="dish-card-gradient"></div>
+    <div class="dish-card-info">
+      <div>
+        <div class="dish-card-name">农家一碗香</div>
+        <div class="dish-card-desc">猪肉豆腐粉条，家常咸鲜</div>
+      </div>
+      <div class="dish-card-btn">想吃 +</div>
+    </div>
+  </div>
+
+  <!-- 小行 -->
+  <div class="dish-row">
+    <div class="dish-row-img" style="background:#6a4020;"></div>
+    <span class="dish-row-name">干锅肥肠</span>
+    <div class="dish-row-btn">想吃 +</div>
+  </div>
+
+  <div class="dish-row">
+    <div class="dish-row-img" style="background:#9a7040;"></div>
+    <span class="dish-row-name">葱油手撕鸡</span>
+    <div class="dish-row-btn">想吃 +</div>
+  </div>
+
+  <div class="section-head">
+    <span class="section-name">快手菜 · 20道</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="dish-card">
+    <div class="dish-card-img" style="background:linear-gradient(145deg,#8c4a0c 0%,#d47828 60%,#b05a18 100%);"></div>
+    <div class="dish-card-gradient"></div>
+    <div class="dish-card-info">
+      <div>
+        <div class="dish-card-name">宫保鸡丁</div>
+        <div class="dish-card-desc">酸甜微辣，花生酥香</div>
+      </div>
+      <div class="dish-card-btn">想吃 +</div>
+    </div>
+  </div>
+</div>
+
+<!-- 购物车 -->
+<div class="cart-bar">
+  <span class="cart-num-big">3</span>
+  <span class="cart-label">道菜已选好</span>
+  <div class="cart-btn">去下单</div>
+</div>
+
+</body>
+</html>

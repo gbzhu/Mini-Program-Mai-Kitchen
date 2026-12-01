@@ -1,0 +1,151 @@
+<view class="blind-page">
+  <view class="ambient ambient-left"></view>
+  <view class="ambient ambient-right"></view>
+
+  <view class="page-head">
+    <view>
+      <view class="page-title">今天吃什么？</view>
+      <view class="page-sub">把选择交给盲盒</view>
+    </view>
+    <picker class="draw-count-picker" mode="selector" range="{{drawOptions}}" value="{{drawCountIndex}}" bindchange="onDrawCountChange">
+      <view class="draw-count-control">
+        <text>抽 </text><text class="draw-count-number">{{drawCount}}</text><text> 道菜</text>
+        <view class="control-arrow"><view class="chevron chevron-down"></view></view>
+      </view>
+    </picker>
+  </view>
+
+  <view class="machine-wrap {{isDrawing ? 'machine-shaking' : ''}}">
+    <view class="alarm">
+      <view class="alarm-light"></view>
+      <view class="alarm-base"></view>
+    </view>
+    <view class="machine">
+      <view class="machine-sign">SHAKE SHAKE</view>
+      <view class="glass">
+        <view class="glass-shine"></view>
+        <view class="balls">
+          <view wx:for="{{ballDishes}}" wx:key="key" class="food-ball ball-{{index % 6}}">
+            <view class="ball-highlight"></view>
+            <view class="ball-reflection"></view>
+            <text class="ball-label">{{item.shortName}}</text>
+          </view>
+          <view wx:if="{{ballDishes.length === 0}}" class="glass-empty">先加几道菜</view>
+        </view>
+      </view>
+      <view class="face-row">
+        <view class="eye"><view class="pupil"></view></view>
+        <view class="eye"><view class="pupil"></view></view>
+      </view>
+      <view class="machine-mouth">⌁⌁⌁⌁</view>
+      <view class="lever" bindtap="startDraw">
+        <view class="lever-ball"></view>
+        <view class="lever-stick"></view>
+        <view class="lever-arm"></view>
+      </view>
+      <view class="sticker sticker-win">WIN!</view>
+      <view class="sticker sticker-oh">OH!</view>
+      <view class="exit-slot"><view class="slot-inner"></view></view>
+    </view>
+    <view class="machine-foot"></view>
+  </view>
+
+  <view class="status-copy">{{statusText}}</view>
+  <view class="draw-button {{boxDishes.length === 0 || isDrawing ? 'draw-disabled' : ''}}" bindtap="startDraw">
+    {{isDrawing ? '盲盒正在摇…' : '摇一摇，开盲盒'}}
+  </view>
+
+  <view class="dish-panel {{isPanelExpanded ? 'dish-panel-expanded' : 'dish-panel-collapsed'}}">
+    <view class="panel-head" bindtap="toggleDishPanel">
+      <view class="panel-title-row">
+        <view class="panel-inline-copy">
+          <view class="panel-title">盲盒里有 <text class="panel-count-number">{{boxDishes.length}}</text> 道菜</view>
+          <view class="panel-click-note">点击可增加或删除盲盒里的菜品</view>
+        </view>
+        <view class="panel-arrow"><view class="chevron {{isPanelExpanded ? 'chevron-up' : 'chevron-down'}}"></view></view>
+      </view>
+      <view wx:if="{{isPanelExpanded}}" class="panel-note">放 1 道也能抽，最多 20 道</view>
+    </view>
+
+    <view wx:if="{{isPanelExpanded}}" class="panel-body">
+      <view class="panel-actions">
+        <input class="custom-input" value="{{customName}}" bindinput="onCustomInput" bindconfirm="addCustomDish" maxlength="12" confirm-type="done" placeholder="添加菜单以外的菜品" />
+        <view class="custom-add" bindtap="addCustomDish">添加</view>
+        <view class="action-or">或</view>
+        <view class="menu-pick" bindtap="openPicker">从菜单选</view>
+      </view>
+      <view class="chips">
+        <view wx:for="{{boxDishes}}" wx:key="key" class="dish-chip">
+          <text>{{item.name}}</text>
+          <view class="chip-remove" bindtap="removeDish" data-key="{{item.key}}">×</view>
+        </view>
+        <view wx:if="{{boxDishes.length === 0}}" class="chips-empty">盲盒还是空的，快放点好吃的进去</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{showPicker}}" class="sheet-mask" bindtap="closePicker">
+  <view class="picker-sheet" catchtap="stopTap">
+    <view class="sheet-handle"></view>
+    <view class="sheet-head">
+      <view>
+        <view class="sheet-title">从现有菜单选菜</view>
+        <view class="sheet-sub">点一下加入盲盒，再点可移除</view>
+      </view>
+      <view class="sheet-done" bindtap="closePicker">完成</view>
+    </view>
+    <view class="search-box">
+      <text class="search-icon">⌕</text>
+      <input class="search-input" value="{{menuKeyword}}" bindinput="onMenuSearch" placeholder="搜索菜名" confirm-type="search" />
+      <view wx:if="{{menuKeyword}}" class="search-clear" bindtap="clearMenuSearch">×</view>
+    </view>
+    <scroll-view scroll-x class="category-scroll" show-scrollbar="false">
+      <view class="category-list">
+        <view wx:for="{{menuCategories}}" wx:key="*this" class="category-chip {{activeMenuCategory === item ? 'category-chip-on' : ''}}" bindtap="selectMenuCategory" data-category="{{item}}">{{item}}</view>
+      </view>
+    </scroll-view>
+    <view class="filter-summary">{{filteredMenuDishes.length}} 道可选</view>
+    <scroll-view scroll-y class="menu-list">
+      <view wx:if="{{menuLoading}}" class="sheet-empty">正在读取菜单…</view>
+      <view wx:if="{{menuError}}" class="sheet-empty">{{menuError}}</view>
+      <view wx:for="{{filteredMenuDishes}}" wx:key="id" class="menu-row {{item.inBox ? 'menu-row-selected' : ''}}" bindtap="toggleMenuDish" data-id="{{item.id}}">
+        <image wx:if="{{item.cover}}" class="menu-cover" src="{{item.cover}}" mode="aspectFill"></image>
+        <view wx:else class="menu-cover menu-cover-empty">🍲</view>
+        <view class="menu-info">
+          <view class="menu-name">{{item.name}}</view>
+          <view class="menu-cat">{{item.category || '家常菜'}}</view>
+        </view>
+        <view class="menu-check {{item.inBox ? 'menu-check-remove' : 'menu-check-add'}}">{{item.inBox ? '−' : '+'}}</view>
+      </view>
+      <view wx:if="{{!menuLoading && !menuError && filteredMenuDishes.length === 0}}" class="sheet-empty">没有找到符合条件的菜品</view>
+    </scroll-view>
+  </view>
+</view>
+
+<view wx:if="{{showResult}}" class="result-mask">
+  <view class="fireworks-css">
+    <view wx:for="{{fireworkSparks}}" wx:key="id" class="firework-spark" style="{{item.style}}"></view>
+  </view>
+  <canvas type="2d" id="fireworks" class="fireworks"></canvas>
+  <view class="result-card result-card-{{resultCount}}">
+    <view class="result-badge">今天就吃</view>
+    <view class="result-grid result-grid-{{resultCount}}">
+      <view wx:for="{{resultRows}}" wx:key="key" wx:for-item="row" class="result-row result-row-{{row.items.length}}">
+        <view wx:for="{{row.items}}" wx:key="key" wx:for-item="dish" class="result-dish">
+          <view class="result-ball">
+            <image wx:if="{{dish.cover}}" class="result-ball-image" src="{{dish.cover}}" mode="aspectFill"></image>
+            <view wx:else class="result-ball-placeholder">🍲</view>
+            <view class="result-ball-gloss"></view>
+          </view>
+          <view class="result-name">{{dish.name}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="result-copy">盲盒替你做决定啦</view>
+    <view class="result-actions">
+      <view class="again-button" bindtap="drawAgain">再抽一次</view>
+      <view class="accept-button" bindtap="acceptResult">就吃这个</view>
+    </view>
+  </view>
+</view>

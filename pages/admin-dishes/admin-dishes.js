@@ -1,7 +1,7 @@
 const app = getApp()
 const api = require('../../utils/api')
 
-const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '快手菜', '其他', '主食', '饮品']
+const CATEGORIES = ['肉', '蔬菜', '海鲜', '汤', '快手菜', '其他', '主食', '饮品', '出去吃']
 const ROW_RPX = 190
 const DRAG_SPEED = 1.7
 
@@ -22,6 +22,8 @@ Page({
     loading: true,
     dishes: [],
     groups: [],
+    categoryShortcuts: [],
+    activeCategory: '全部',
     itemHeight: ROW_RPX / 2,
     sorting: false,
   },
@@ -62,6 +64,7 @@ Page({
       )
       return {
         category,
+        anchorIndex: CATEGORIES.indexOf(category),
         items,
         areaHeight: items.length * this.rowHeight,
       }
@@ -81,11 +84,50 @@ Page({
           cover: api.coverOf(dish, urlMap),
         }),
       )
-      this.setData({ dishes: list, groups: this.buildGroups(list), loading: false })
+      const categoryCounts = {}
+      list.forEach((dish) => {
+        const category = CATEGORIES.indexOf(dish.category) >= 0 ? dish.category : '其他'
+        categoryCounts[category] = (categoryCounts[category] || 0) + 1
+      })
+      const categoryShortcuts = CATEGORIES.filter((category) => categoryCounts[category]).map((category) => ({
+        name: category,
+        count: categoryCounts[category],
+      }))
+      this.setData({
+        dishes: list,
+        groups: this.buildGroups(list),
+        categoryShortcuts,
+        activeCategory: '全部',
+        loading: false,
+      })
     } catch (error) {
       this.setData({ loading: false })
       wx.showToast({ title: error.message || '加载失败', icon: 'none' })
     }
+  },
+
+  jumpToCategory(event) {
+    if (this.data.sorting) return
+    const category = event.currentTarget.dataset.category || '全部'
+    this.setData({ activeCategory: category }, () => {
+      if (category === '全部') {
+        wx.pageScrollTo({ scrollTop: 0, duration: 280 })
+        return
+      }
+      const query = wx.createSelectorQuery().in(this)
+      const group = this.data.groups.filter((item) => item.category === category)[0]
+      if (!group) return
+      query.select(`#category-${group.anchorIndex}`).boundingClientRect()
+      query.selectViewport().scrollOffset()
+      query.exec((result) => {
+        const rect = result && result[0]
+        const viewport = result && result[1]
+        if (!rect || !viewport) return
+        const shortcutOffset = 128
+        const scrollTop = Math.max(0, viewport.scrollTop + rect.top - shortcutOffset)
+        wx.pageScrollTo({ scrollTop, duration: 280 })
+      })
+    })
   },
 
   create() {

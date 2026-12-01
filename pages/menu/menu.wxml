@@ -1,8 +1,10 @@
 <view class="menu-page">
   <view class="hero">
-    <view class="hero-ad">广告招租</view>
-    <view class="hero-title">想吃什么您点</view>
-    <view class="hero-sub">选好菜品下单，皮大厨马上给您安排</view>
+    <view class="hero-brand">
+      <view class="hero-dot"></view>
+      <view class="hero-title">麦家厨房</view>
+    </view>
+    <view class="hero-sub">皮大厨今日菜</view>
   </view>
 
   <view wx:if="{{!loading && !error}}" class="menu-body">
@@ -20,7 +22,10 @@
         bindtap="onCat"
         data-index="{{index}}"
         data-has="{{catHasDish[index]}}"
-      >{{item}}</view>
+      >
+        <view class="side-cat-name">{{item}}</view>
+        <view wx:if="{{catHasDish[index]}}" class="side-cat-count">{{catCount[index]}}</view>
+      </view>
       <view class="side-bottom"></view>
     </scroll-view>
 
@@ -34,6 +39,7 @@
       <view wx:for="{{sections}}" wx:key="cat" class="section">
         <view class="cat-banner" id="cat-{{item.catIndex}}">
           <view class="cat-banner-name">{{item.cat}}</view>
+          <view class="cat-banner-count">{{item.dishes.length}}道</view>
         </view>
         <view
           wx:for="{{item.dishes}}"
@@ -92,9 +98,10 @@
 
 <view wx:if="{{cartCount > 0}}" class="cart-bar">
   <view class="cart-info" bindtap="openCartPanel">
-    <text class="cart-num">{{cartCount}}</text>
+    <view class="cart-icon-circle">
+      <text class="cart-num">{{cartCount}}</text>
+    </view>
     <text class="cart-label">道菜已选好</text>
-    <text class="cart-arrow">∧</text>
   </view>
   <view class="cart-submit" bindtap="goCart">去下单</view>
 </view>

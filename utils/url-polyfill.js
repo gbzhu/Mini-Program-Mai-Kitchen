@@ -109,7 +109,21 @@ class MiniURL {
 
 function ensureUrlPolyfill() {
   const g = typeof globalThis !== 'undefined' ? globalThis : {}
-  if (typeof g.URL === 'undefined') g.URL = MiniURL
+
+  // 检测系统 URL 是否能正确解析 https://host（无路径），微信开发工具新版本有残缺实现
+  let needUrlPolyfill = typeof g.URL === 'undefined'
+  if (!needUrlPolyfill) {
+    try {
+      const test = new g.URL('https://mp-api.app.workbuddy.host')
+      if (!test.hostname || test.hostname !== 'mp-api.app.workbuddy.host') {
+        needUrlPolyfill = true
+      }
+    } catch (e) {
+      needUrlPolyfill = true
+    }
+  }
+
+  if (needUrlPolyfill) g.URL = MiniURL
   if (typeof g.URLSearchParams === 'undefined') g.URLSearchParams = MiniURLSearchParams
 }
 

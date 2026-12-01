@@ -1,25 +1,83 @@
 {
   "miniprogramRoot": "./",
   "compileType": "miniprogram",
-  "appid": "touristappid",
+  "appid": "wxa5c0662e342159fd",
   "projectname": "家庭点餐",
   "description": "家庭版点餐小程序：看菜点餐，管理员维护菜品和处理订单",
   "packOptions": {
     "ignore": [
-      { "type": "file", "value": "package-lock.json" },
-      { "type": "folder", "value": "tests" },
-      { "type": "folder", "value": ".git" },
-      { "type": "file", "value": ".DS_Store" },
-      { "type": "folder", "value": "xhs-downloader" },
-      { "type": "folder", "value": "xhs-minitool-dist" },
-      { "type": "folder", "value": "release" },
-      { "type": "folder", "value": ".skill" },
-      { "type": "folder", "value": "麦家厨房-小程序头像_assets" },
-      { "type": "file", "value": "麦家厨房-小程序头像-定稿.png" },
-      { "type": "file", "value": "麦家厨房-小程序头像-定稿-Tiffany蓝.png" },
-      { "type": "file", "value": "麦家厨房-小程序头像.miora" },
-      { "type": "file", "value": "README.md" },
-      { "type": "folder", "value": ".workbuddy" }
+      {
+        "value": "package-lock.json",
+        "type": "file"
+      },
+      {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": ".git",
+        "type": "folder"
+      },
+      {
+        "value": ".DS_Store",
+        "type": "file"
+      },
+      {
+        "value": "xhs-downloader",
+        "type": "folder"
+      },
+      {
+        "value": "xhs-minitool-dist",
+        "type": "folder"
+      },
+      {
+        "value": "release",
+        "type": "folder"
+      },
+      {
+        "value": ".skill",
+        "type": "folder"
+      },
+      {
+        "value": "麦家厨房-小程序头像_assets",
+        "type": "folder"
+      },
+      {
+        "value": "麦家厨房-小程序头像-定稿.png",
+        "type": "file"
+      },
+      {
+        "value": "麦家厨房-小程序头像-定稿-Tiffany蓝.png",
+        "type": "file"
+      },
+      {
+        "value": "麦家厨房-小程序头像.miora",
+        "type": "file"
+      },
+      {
+        "value": "README.md",
+        "type": "file"
+      },
+      {
+        "value": ".workbuddy",
+        "type": "folder"
+      },
+      {
+        "value": "UI设计",
+        "type": "folder"
+      },
+      {
+        "value": "minitool-zip-builder-1.8.0.skill",
+        "type": "file"
+      },
+      {
+        "value": "processed_image_1439661065-ProcessImageAsync-dee76cf750258933ab11acd9a0b3de54t_1.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/drinks/一杯手作酸奶奶茶的精致卡通菜品插画_透明塑料奶茶杯_奶白色浓_2026-11-20T10-17-34.png",
+        "type": "file"
+      }
     ],
     "include": []
   },
@@ -35,8 +93,21 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true
   },
   "condition": {},
-  "libVersion": "3.5.5"
+  "libVersion": "3.5.5",
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {}
 }
